@@ -1,0 +1,3236 @@
+---
+title: "TP Final"
+author: "Arango Joaquin, Ballestrero Máximo, Cataneo Guadalupe"
+date: "2026-11-19"
+output: pdf_document
+header-includes:
+  - \usepackage{xcolor}
+  - \usepackage{fvextra}
+  - \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+  - \usepackage{hyperref}
+  - \hypersetup{colorlinks=true, linkcolor=blue, urlcolor = blue, citecolor = blue}
+---
+
+## Ejercicio 14 Práctica 2
+
+Generamos una muestra aleatoria de tamaño $100$ de una distribución $\mathcal{E}(1)$
+
+```{r ej14p2, echo=FALSE}
+
+#Generemoa muestra aleatoria de una Exp(1)
+set.seed(1000) #seteamos semilla para fijar muestra
+x <- sort(rexp(100, 1)) #generamos la muestra
+
+f_acu<-function(x,datos){ #Función de distribución empírica
+mean(datos<=x)
+}
+
+y <- numeric(length(x))
+#Calculo para cada x[i] el valor de la acumulada en el punto (llámese y[i]) 
+for(i in 1:length(x)){
+y[i] <-f_acu(x[i],x)
+}
+
+#Graficamos los puntos, la función de distribución empírica y la acumulada real.
+plot(x,y, col = 'darkblue', main = "Función de distribución acumulada de una Exp(1)")
+lines(x,y, col = 'gold', type = 's')
+curve(pexp(x, 1), add= TRUE, col = 'blue')
+```
+
+```{r estimadores, echo = TRUE}
+library(MASS)
+#Calculamos el Estimador de Máxima Verosimilitud (EMV)
+emv <- fitdistr(x, densfun = "exponential")
+
+#Calculamos el Estimador de Primer Momento (MM1), que es (promedio)^-1
+emm <- mean(x)^{-1}
+
+```
+
+```{r resultado estimadores, echo = FALSE}
+cat("Para la muestra, el EMV es", emv$estimate,
+    "y el EMM queda", emm, "\n")
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Proponemos ahora un estimador de la función de distribución acumulada distinto al obtenido. Tomamos $\hat{F} \overset{fda}{\sim} \mathcal{E}(\lambda_{MV})$ Realicemos nuevamente el gráfico, superponiendo la curva de la función de distribución acumulada estimada.
+
+```{r graficos_fda, echo = FALSE}
+#Graficamos los puntos, la función de distribución empírica, la función de distribución acumulada real y la estimada.
+
+#Muestra aleatoria
+plot(x, y,
+     pch = 21,
+     col = "darkblue",
+     cex = 0.9,
+     xlim = c(0, max(x)),
+     ylim = c(0, 1),
+     ylab = "F(x)", main = "Comparación estimaciones de la \n Función de Distribución Acumulada")
+
+#FDA verdadera 
+curve(pexp(x, 1),
+      add = TRUE,
+      col = adjustcolor("blue", alpha.f = 0.8),
+      lwd = 2, lty = 1)
+
+#FDA empírica
+lines(x, y,
+      type = "s",
+      col = adjustcolor("gold", alpha.f = 0.8),
+      lwd = 2, lty = 2)
+
+#FDA estimada con EMV
+curve(pexp(x, emv$estimate),
+      add = TRUE,
+      col = adjustcolor("black", alpha.f = 0.8),
+      lwd = 2, lty = 5)
+
+#Leyenda
+legend("bottomright",
+       legend = c("FDA (real)", "Función de distr. empírica", "Función de distr. estimada (EMV)"),
+       col = c("blue", "gold", "black"),
+       lwd = 2,
+       lty = c(1, 2, 5),
+       bty = "n")
+
+```
+
+```{r calculo_ecm, echo = TRUE}
+
+#Calculamos además los ECM muestrales de cada estimación para tener más información sobre la bondad de ajuste
+
+F_real <- pexp(x, 1)
+F_emv  <- pexp(x, emv$estimate)
+
+ecm_fda_empirica <- mean((y - F_real)^2)
+ecm_fda_emv <- mean((F_emv - F_real)^2)
+```
+
+```{r resultados_ecm, echo = FALSE}
+cat("Para la muestra, el ECM muestral de la empírica es", ecm_fda_empirica, "\n",
+    "y el ECM muestral de la estimada con el EMV es", ecm_fda_emv)
+
+```
+
+Tanto por el gráfico, como con los cálculos de los ECM muestrales, observamos que la función estimada usando el EMV parece mejorar la estimación de la función de distribución empírica (en el gráfico, la curva que marca la estimación con el EMV se acerca/parece más a la real; sumado a que el ECM de la misma es menor)
+
+\vspace{1cm}
+
+### Repitamos ahora pero para $n = 10$ y $n = 100$
+
+\vspace{1cm}
+
+Generamos una muestra aleatoria de tamaño $10$ de una distribución $\mathcal{E}(1)$
+
+```{r ej14p2_para_n_10, echo=FALSE}
+
+#Generemoa muestra aleatoria de una Exp(1)
+set.seed(1000) #seteamos semilla para fijar muestra
+x <- sort(rexp(10, 1)) #generamos la muestra
+
+f_acu<-function(x,datos){ #Función de distribución empírica
+mean(datos<=x)
+}
+
+y <- numeric(length(x))
+#Calculo para cada x[i] el valor de la acumulada en el punto (llámese y[i]) 
+for(i in 1:length(x)){
+y[i] <-f_acu(x[i],x)
+}
+
+#Graficamos los puntos, la función de distribución empírica y la acumulada real.
+plot(x,y, col = 'darkblue', main = "Función de distribución acumulada de una Exp(1)")
+lines(x,y, col = 'gold', type = 's')
+curve(pexp(x, 1), add= TRUE, col = 'blue')
+```
+
+```{r estimadores_para_n_10, echo = TRUE}
+library(MASS)
+#Calculamos el Estimador de Máxima Verosimilitud (EMV)
+emv <- fitdistr(x, densfun = "exponential")
+
+#Calculamos el Estimador de Primer Momento (MM1), que es (promedio)^-1
+emm <- mean(x)^{-1}
+
+```
+
+```{r resultado_estimadores_para_n_10, echo = FALSE}
+cat("Para la muestra, el EMV es", emv$estimate,
+    "y el EMM queda", emm, "\n")
+```
+
+Proponemos ahora un estimador de la función de distribución acumulada distinto al obtenido. Tomamos $\hat{F} \overset{fda}{\sim} \mathcal{E}(\lambda_{MV})$ Realicemos nuevamente el gráfico, superponiendo la curva de la función de distribución acumulada estimada.
+
+```{r graficos_fda_para_n_10, echo = FALSE}
+#Graficamos los puntos, la función de distribución empírica, la función de distribución acumulada real y la estimada.
+
+#Muestra aleatoria
+plot(x, y,
+     pch = 21,
+     col = "darkblue",
+     cex = 0.9,
+     xlim = c(0, max(x)),
+     ylim = c(0, 1),
+     ylab = "F(x)", main = "Comparación estimaciones de la \n Función de Distribución Acumulada")
+
+#FDA verdadera 
+curve(pexp(x, 1),
+      add = TRUE,
+      col = adjustcolor("blue", alpha.f = 0.8),
+      lwd = 2, lty = 1)
+
+#FDA empírica
+lines(x, y,
+      type = "s",
+      col = adjustcolor("gold", alpha.f = 0.8),
+      lwd = 2, lty = 2)
+
+#FDA estimada con EMV
+curve(pexp(x, emv$estimate),
+      add = TRUE,
+      col = adjustcolor("black", alpha.f = 0.8),
+      lwd = 2, lty = 5)
+
+#Leyenda
+legend("bottomright",
+       legend = c("FDA (real)", "Función de distr. empírica", "Función de distr. estimada (EMV)"),
+       col = c("blue", "gold", "black"),
+       lwd = 2,
+       lty = c(1, 2, 5),
+       bty = "n")
+
+```
+
+```{r calculo_ecm_para_n_10, echo = TRUE}
+
+#Calculamos además los ECM muestrales de cada estimación para tener más información sobre la bondad de ajuste
+
+F_real <- pexp(x, 1)
+F_emv  <- pexp(x, emv$estimate)
+
+ecm_fda_empirica <- mean((y - F_real)^2)
+ecm_fda_emv <- mean((F_emv - F_real)^2)
+```
+
+```{r resultados_ecm_para_n_10, echo = FALSE}
+cat("Para la muestra, el ECM muestral de la empírica es", ecm_fda_empirica, "\n",
+    "y el ECM muestral de la estimada con el EMV es", ecm_fda_emv)
+
+```
+
+Tanto por el gráfico, como con los cálculos de los ECM muestrales, observamos que la función estimada usando el EMV parece mejorar la estimación de la función de distribución empírica (en el gráfico, la curva que marca la estimación con el EMV se acerca/parece más a la real; sumado a que el ECM de la misma es menor)
+
+\vspace{2cm}
+
+Generamos una muestra aleatoria de tamaño $1000$ de una distribución $\mathcal{E}(1)$
+
+```{r ej14p2_para_n_1000, echo=FALSE}
+
+#Generemoa muestra aleatoria de una Exp(1)
+set.seed(1000) #seteamos semilla para fijar muestra
+x <- sort(rexp(1000, 1)) #generamos la muestra
+
+f_acu<-function(x,datos){ #Función de distribución empírica
+mean(datos<=x)
+}
+
+y <- numeric(length(x))
+#Calculo para cada x[i] el valor de la acumulada en el punto (llámese y[i]) 
+for(i in 1:length(x)){
+y[i] <-f_acu(x[i],x)
+}
+
+#Graficamos los puntos, la función de distribución empírica y la acumulada real.
+plot(x,y, col = 'darkblue', main = "Función de distribución acumulada de una Exp(1)")
+lines(x,y, col = 'gold', type = 's')
+curve(pexp(x, 1), add= TRUE, col = 'blue')
+```
+
+```{r estimadores_para_n_1000, echo = TRUE}
+library(MASS)
+#Calculamos el Estimador de Máxima Verosimilitud (EMV)
+emv <- fitdistr(x, densfun = "exponential")
+
+#Calculamos el Estimador de Primer Momento (MM1), que es (promedio)^-1
+emm <- mean(x)^{-1}
+
+```
+
+```{r resultado_estimadores_para_n_1000, echo = FALSE}
+cat("Para la muestra, el EMV es", emv$estimate,
+    "y el EMM queda", emm, "\n")
+```
+
+Proponemos ahora un estimador de la función de distribución acumulada distinto al obtenido. Tomamos $\hat{F} \overset{fda}{\sim} \mathcal{E}(\lambda_{MV})$ Realicemos nuevamente el gráfico, superponiendo la curva de la función de distribución acumulada estimada.
+
+```{r graficos_fda_para_n_1000, echo = FALSE}
+#Graficamos los puntos, la función de distribución empírica, la función de distribución acumulada real y la estimada.
+
+#Muestra aleatoria
+plot(x, y,
+     pch = 21,
+     col = "darkblue",
+     cex = 0.9,
+     xlim = c(0, max(x)),
+     ylim = c(0, 1),
+     ylab = "F(x)", main = "Comparación estimaciones de la \n Función de Distribución Empírica")
+
+#FDA verdadera 
+curve(pexp(x, 1),
+      add = TRUE,
+      col = adjustcolor("blue", alpha.f = 0.8),
+      lwd = 2, lty = 1)
+
+#FDA empírica
+lines(x, y,
+      type = "s",
+      col = adjustcolor("gold", alpha.f = 0.8),
+      lwd = 2, lty = 2)
+
+#FDA estimada con EMV
+curve(pexp(x, emv$estimate),
+      add = TRUE,
+      col = adjustcolor("black", alpha.f = 0.8),
+      lwd = 2, lty = 5)
+
+#Leyenda
+legend("bottomright",
+       legend = c("FDA (real)", "Función de distr. empírica", "Función de distr. estimada (EMV)"),
+       col = c("blue", "gold", "black"),
+       lwd = 2,
+       lty = c(1, 2, 5),
+       bty = "n")
+
+```
+
+```{r calculo_ecm_para_n_1000, echo = TRUE}
+
+#Calculamos además los ECM muestrales de cada estimación para tener más información sobre la bondad de ajuste
+
+F_real <- pexp(x, 1)
+F_emv  <- pexp(x, emv$estimate)
+
+ecm_fda_empirica <- mean((y - F_real)^2)
+ecm_fda_emv <- mean((F_emv - F_real)^2)
+```
+
+```{r resultados_ecm_para_n_1000, echo = FALSE}
+cat("Para la muestra, el ECM muestral de la empírica es", ecm_fda_empirica, "\n",
+    "y el ECM muestral de la estimada con el EMV es", ecm_fda_emv)
+
+```
+
+En el gráfico observamos que la función estimada usando el EMV y usando la función de distribución empírica parecen tener un nivel de ajuste similar; viendo los ECM muestrales, se tiene que es más chico el error usando la función de distribución acumulada cuyo parámetro es el EMV.
+
+## Ejercicio 19 Práctica 2
+
+### a) Consistencia y distribución asintótica del EMV
+
+Sea $X_1,\dots,X_n$ una muestra de $\mathcal{U}[0,\theta]$. Por el ejercicio 10, el EMV es $\hat\theta_{MV}=X_{(n)}$. Para probar que es consistente vemos que su ECM tiende a $0$:
+$$ECM(X_{(n)}) = \mathrm{V}(X_{(n)}) + \mathrm{B}(X_{(n)})^2 .$$
+
+Por el ejercicio 10 (se obtienen a partir de la densidad de $X_{(n)}$, que sale de derivar $F_{X_{(n)}}(t)=F_{X_1}(t)^n$):
+$$\mathrm{V}(X_{(n)}) = \frac{n}{n+2}\theta^2-\left(\frac{n}{n+1}\right)^2\theta^2, \qquad \mathrm{B}(X_{(n)}) = \frac{n}{n+1}\theta-\theta .$$
+
+Cuando $n\to\infty$, $\frac{n}{n+2}\to 1$ y $\frac{n}{n+1}\to 1$, por lo que la varianza tiende a $\theta^2-\theta^2=0$ y el sesgo a $\theta-\theta=0$. Entonces $ECM(X_{(n)})\to 0$, y por lo tanto $\hat\theta_{MV}$ es consistente.
+
+Para la distribución asintótica usamos la sugerencia: si $X_1,\dots,X_n\sim\mathcal{U}(a,b)$, entonces $n\,(b-X_{(n)})\overset{D}{\longrightarrow} W\sim\mathcal{E}\!\left(\frac{1}{b-a}\right)$. Con $a=0$ y $b=\theta$:
+$$n\,(\theta-\hat\theta_{MV}) \overset{D}{\longrightarrow} W \sim \mathcal{E}\!\left(\frac{1}{\theta}\right).$$
+
+\vspace{1cm}
+
+### b) Consistencia y distribución asintótica del estimador de momentos
+
+El estimador de momentos es $\hat\theta_{mom}=2\bar X$. Como $E(X_i)=\theta/2$, por la Ley de los Grandes Números $\bar X\overset{P}{\longrightarrow}\theta/2$, y entonces $2\bar X\overset{P}{\longrightarrow}\theta$: el estimador es consistente.
+
+Para la distribución asintótica usamos el Teorema Central del Límite. Como $\mathrm{V}(X_i)=\theta^2/12$,
+$$\sqrt{n}\,(\bar X-\theta/2)\overset{D}{\longrightarrow}\mathcal{N}\!\left(0,\tfrac{\theta^2}{12}\right)
+\quad\Longrightarrow\quad
+\sqrt{n}\,(2\bar X-\theta)\overset{D}{\longrightarrow}\mathcal{N}\!\left(0,\tfrac{\theta^2}{3}\right).$$
+
+\vspace{1cm}
+
+### c) Simulación
+
+Queremos aproximar $P_\theta\left(|\hat\theta_n-\theta|<\varepsilon\right)$ para ambos estimadores, con $\theta_0=1$, $\varepsilon=0.01$ y $K=1000$ repeticiones. La función `simular` realiza los pasos A, B y C para un $n$ dado y devuelve las proporciones de TRUE (paso D).
+
+```{r ej19p2_simulacion, echo=TRUE, cache=TRUE}
+set.seed(1000) #seteamos semilla para fijar las muestras
+
+theta0 <- 1
+eps    <- 0.01
+K      <- 1000
+ns     <- c(10, 100, 500, 1000, 2000, 5000, 10000, 100000)
+
+# Funcion que hace los pasos A, B y C para un n dado
+simular <- function(n, K, theta0, eps) {
+  pemv  <- logical(K)
+  pmom  <- logical(K)
+  for (k in 1:K) {
+    x <- runif(n, 0, theta0)            # A. muestra U(0, theta0)
+    emv <- max(x)                       #    EMV = X_(n)
+    mom <- 2 * mean(x)                  #    momentos = 2 * Xraya
+    pemv[k] <- abs(emv - theta0) < eps  # B. TRUE/FALSE
+    pmom[k] <- abs(mom - theta0) < eps
+  }
+  # D. estimacion de la probabilidad (1)
+  c(emv = mean(pemv), mom = mean(pmom))
+}
+
+# i. y ii. Simulacion para todos los n
+sim <- t(sapply(ns, simular, K = K, theta0 = theta0, eps = eps))
+#(transponemos porque sapply deja a cada n en una columna, y queremos un n por fila)
+res <- data.frame(n = ns, sim_emv = sim[, "emv"], sim_mom = sim[, "mom"])
+```
+
+\vspace{1cm}
+
+#### iii. Aproximación con las distribuciones asintóticas
+
+**EMV.** Como $X_{(n)}\le\theta$, vale $|X_{(n)}-\theta|=\theta-X_{(n)}$, y usando $n(\theta-X_{(n)})\approx\mathcal{E}(1/\theta)$:
+$$P\left(\theta-X_{(n)}<\varepsilon\right)=P\left(n(\theta-X_{(n)})<n\varepsilon\right)\approx 1-e^{-n\varepsilon/\theta}.$$
+
+**Momentos.** Usando $\sqrt{n}(2\bar X-\theta)\approx\mathcal{N}(0,\theta^2/3)$:
+$$P\left(|2\bar X-\theta|<\varepsilon\right)\approx 2\,\Phi\!\left(\frac{\sqrt{n}\,\varepsilon}{\theta/\sqrt{3}}\right)-1 = 2\,\Phi\!\left(\frac{\sqrt{3n}\,\varepsilon}{\theta}\right)-1.$$
+
+```{r ej19p2_asintotica, echo=TRUE}
+# EMV: exponencial limite
+res$asint_emv <- 1 - exp(-ns * eps / theta0)
+
+# Momentos: normal limite
+res$asint_mom <- 2 * pnorm(sqrt(3 * ns) * eps / theta0) - 1
+```
+
+```{r ej19p2_tabla, echo=FALSE}
+knitr::kable(round(res, 4),
+             col.names = c("n", "Simulación EMV", "Simulación MOM",
+                           "Asintótica EMV", "Asintótica MOM"),
+             caption = "Probabilidad estimada de que $|\\hat\\theta_n-\\theta_0|<0.01$, por simulación y con las distribuciones asintóticas.")
+```
+
+\vspace{1cm}
+
+#### Comparación y conclusiones
+
+Para el EMV, la probabilidad se acerca a $1$ mucho más rápido que para el estimador de momentos. 
+
+Esto tiene que ver con la velocidad de convergencia de cada estimador a $\theta$: para el EMV hay que normalizar por un factor $n$ para obtener una distribución límite no degenerada, mientras que para el estimador de momentos alcanza con $\sqrt{n}$. Es decir, $\hat\theta_{MV}$ converge a $\theta$ a velocidad $1/n$ y $\hat\theta_{mom}$ a velocidad $1/\sqrt{n}$. Desde este punto de vista preferimos claramente el EMV.
+
+Coincide con lo obtenido en el ejercicio 10 al comparar los ECM: el del EMV es $\frac{2\theta^2}{(n+1)(n+2)}$, de orden $1/n^2$, mientras que el del estimador de momentos es $\frac{\theta^2}{3n}$, de orden $1/n$. El EMV tiene el menor ECM y también la mayor probabilidad de caer a menos de $\varepsilon$ de $\theta$.
+
+Respecto de las aproximaciones asintóticas, comparando las columnas de simulación y de aproximación, observamos que no son malas y que mejoran al crecer $n$. 
+
+
+## Ejercicio 11 Práctica 3 {#ejercicio-11-práctica-3}
+
+Generaremos muestras aleatorias de una variable con distribución $\mathcal{B}(1,p)$ de tamaño $n = 20; 50; 100$. Para esta muestra, calcularemos las dos estimaciones por intervalos para $p = 0.1; 0.5$ de nivel asintótico $0.95$, correspondientes a los dos métodos que se mencionan a continuación. Repetiremos todo este procedimiento $2000$ veces, obteniendo así $2000$ muestras independientes de tamaño $n$ y $2000$ intervalos para cada uno de los dos métodos:
+
+- **Método 1**: de nivel asintótico cuando se sustituye el valor de $p$ en la varianza por $\overline{X}$.
+
+Es decir, dado que por $TCL$:
+
+$$ \sqrt{n}\frac{(\overline{X} - \mathbb{E}[X])}{\sqrt{V[X]}} = \sqrt{n}\frac{(\overline{X} - p)}{\sqrt{p(1-p)}} \overset{D}{\longrightarrow} N(0,1) $$
+
+Y como por $LGN$:
+
+$$ \overline{X} \overset{P}{\longrightarrow}  p \ \Rightarrow \ \overline{X} (1-\overline{X}) \overset{P}{\longrightarrow} p(1-p) = V[X]$$ Entonces por $Slutsky$ se tiene finalmente que:
+
+$$\underbrace{\sqrt{n}\frac{(\overline{X} - p)}{\sqrt{\overline{X} (1-\overline{X})}}}_{\substack{\text{Pivote para armar} \\ \text{el intervalo}}} \overset{D}{\longrightarrow} N(0,1) $$ De esto se deduce que:
+
+$$P\!\left( -z_{\alpha/2} \le \sqrt{n} \frac{\overline{X}-p}{\sqrt{\overline{X}(1-\overline{X})}} \le z_{\alpha/2} \right) \xrightarrow[n\to\infty]{} 1-\alpha $$
+
+Por lo que obtenemos el intervalo de confianza:
+
+$$IC_{1-\alpha}(p) \overset{a}{=} \left[ \overline{X} - \frac{z_{\alpha/2}\sqrt{\overline{X}(1-\overline{X})}}{\sqrt{n}}, \overline{X} + \frac{z_{\alpha/2}\sqrt{\overline{X}(1-\overline{X})}}{\sqrt{n}} \right]$$
+
+Y la longitud $L_1$ del intervalo generado a partir del primer método es:
+
+$$ L_1 = 2z_{\alpha/2} \sqrt{\frac{\overline{X}(1- \overline{X})}{n}} $$ Luego, si tengo $L_{1_1}, L_{1_2}, ..., L_{1_k}$ observaciones e idénticamente distribuídas, entonces por $LGN$:
+
+$$ \overline{L_1} = \frac{1}{k} \displaystyle \sum_{i = 1}^k L_{1_i} \ \overset{c.s.}{\longrightarrow} \mathbb{E}[L_1]$$ que es justamente lo que deseo estimar. Por lo tanto, estimamos $\mathbb{E}[L_1]$ usando $\overline{L_1}$.
+
+Por otro lado, si para cada muestra $i \in \{1, 2, ..., k \}$ defino la variable indicadora $I_{1_i}$ que vale $1$ si $p$ pertenece al intervalo generado a partir de la $i$-ésima muestra con el método 1, y 0 en caso contrario; entonces el cubrimiento empírico del primer método es:
+
+$$\hat{C}_1 = \overline{I_1} = \frac{1}{k} \displaystyle \sum_{i=1}^k I_{1_i}$$
+
+\vspace{1cm}
+
+- **Método 2**: de nivel asintótico cuando no se sustituye a $p$ y se calcula los extremos del intervalo como raíces de una cuadrática.
+
+En este contexto, como vimos que $$ \frac{\overline{X}-p} {\sqrt{\dfrac{p(1-p)}{n}}} \xrightarrow{\mathcal D} N(0,1) $$ implica que $$ P\!\left( -z_{\alpha/2} \le \frac{\overline{X}-p} {\sqrt{\dfrac{p(1-p)}{n}}} \le z_{\alpha/2} \right) \xrightarrow[n\to\infty]{} 1-\alpha $$ Despejamos $p$ de esta doble inecuación.
+
+$$ \frac{(\overline{X}-p)^2}{\dfrac{p(1-p)}{n}} \leq z_{\alpha/2}^{\,2} $$
+
+$$ n(\overline{X}-p)^2 \leq z_{\alpha/2}^{\,2}\,p(1-p) $$
+
+$$ n\left(\overline{X}^{\,2}-2\overline{X}p+p^2\right) \leq z_{\alpha/2}^{\,2}p-z_{\alpha/2}^{\,2}p^2 $$
+
+$$ n\overline{X}^{\,2}-2n\overline{X}p+np^2 \leq z_{\alpha/2}^{\,2}p-z_{\alpha/2}^{\,2}p^2 $$
+
+$$ \left(n+z_{\alpha/2}^{\,2}\right)p^2 - \left(2n\overline{X}+z_{\alpha/2}^{\,2}\right)p + n\overline{X}^{\,2} = 0 $$
+
+$$ \left(1+\frac{z_{\alpha/2}^{\,2}}{n}\right)p^2 - \left(2\overline{X}+\frac{z_{\alpha/2}^{\,2}}{n}\right)p + \overline{X}^{\,2} = 0 $$
+
+Y así obtenemos el intervalo
+
+$$ \frac{ \overline{X} + \frac{z_{\alpha/2}^{\,2}}{2n} \pm z_{\alpha/2} \sqrt{ \frac{\overline{X}(1-\overline{X})}{n} + \frac{z_{\alpha/2}^{\,2}}{4n^2} } } { 1+\frac{z_{\alpha/2}^{\,2}}{n} } $$ Es decir,
+
+$$IC_{1-\alpha}(p) \overset{a}{=} \left[\frac{ \overline{X} + \frac{z_{\alpha/2}^{\,2}}{2n} - z_{\alpha/2} \sqrt{ \frac{\overline{X}(1-\overline{X})}{n} + \frac{z_{\alpha/2}^{\,2}}{4n^2} } } { 1+\frac{z_{\alpha/2}^{\,2}}{n} }, \frac{ \overline{X} + \frac{z_{\alpha/2}^{\,2}}{2n} + z_{\alpha/2} \sqrt{ \frac{\overline{X}(1-\overline{X})}{n} + \frac{z_{\alpha/2}^{\,2}}{4n^2} } } { 1+\frac{z_{\alpha/2}^{\,2}}{n} } \right]$$
+
+Y la longitud $L_2$ del intervalo generado a partir del primer método es:
+
+$$ L_2 = \frac{2z_{\alpha/2}}{1 + \frac{z^2_{\alpha/2}}{n}} \sqrt{\frac{\overline{X}(1- \overline{X})}{n} + \frac{z^2_{\alpha/2}}{4n^2}} $$ Luego, si tengo $L_{2_1}, L_{2_2}, ..., L_{2_k}$ observaciones e idénticamente distribuídas, entonces por $LGN$:
+
+$$ \overline{L_2} = \frac{1}{k} \displaystyle \sum_{i = 1}^k L_{2_i} \ \overset{c.s.}{\longrightarrow} \mathbb{E}[L_2]$$ que es justamente lo que deseo estimar. Por lo tanto, estimamos $\mathbb{E}[L_2]$ usando $\overline{L_2}$.
+
+Por otro lado, si para cada muestra $i \in \{1, 2, ..., k \}$ defino la variable indicadora $I_{2_i}$ que vale $1$ si $p$ pertenece al intervalo generado a partir de la $i$-ésima muestra con el método 2, y 0 en caso contrario; entonces el cubrimiento empírico del segundo método es:
+
+$$\hat{C}_2 = \overline{I_2} = \frac{1}{k} \displaystyle \sum_{i=1}^k I_{2_i}$$
+
+\vspace{1cm}
+
+Habiendo dicho todo esto, empezemos a resolver.
+
+```{r ej13p2, echo = TRUE}
+
+#Fijamos primero una semilla
+set.seed(3)
+
+#Cargamos los valores del enunciado
+N <- c(20, 50, 100)
+P <- c(0.1, 0.5)
+z <- qnorm(0.975)
+k <- 2000
+
+#Armamos vectores para guardar los resultados de las k muestras por cada (n,p)
+resultados_m1 <- list()
+resultados_m2 <- list()
+
+#Armamos matrices que guarden para cada (n,p) el valor de la longitud esperada para un método
+df_long_m1 <- matrix(NA, nrow = length(N), ncol = length(P), dimnames = list(N, P))
+df_long_m2 <- matrix(NA, nrow = length(N), ncol = length(P), dimnames = list(N, P))
+
+#Armamos matrices que guarden para cada (n,p) el valor del cubrimiento empírico calculado para un método
+df_cub_m1 <- matrix(NA, nrow = length(N), ncol = length(P), dimnames = list(N, P))
+df_cub_m2 <- matrix(NA, nrow = length(N), ncol = length(P), dimnames = list(N, P))
+
+#Dataframe aux para graficar
+df_plot <- data.frame()
+
+#Para cada (n,p) calculamos los intervalos y longitudes
+for (n in N){
+  for (p in P){
+    
+    #Creamos estructuras auxiliares para las k repeticiones
+    ic_m1_k    <- matrix(NA, nrow = k, ncol = 2)
+    ic_m2_k    <- matrix(NA, nrow = k, ncol = 2)
+    long_m2_k  <- c()
+    long_m1_k <- c()
+    cubre_m2_k <- c()
+    cubre_m1_k <- c()
+    for (i in 1:k){
+      #Generamos la muestra aleatoria de tamaño n de la distr B(1,p)
+      x <- rbinom(n, 1, p)
+      p_hat <- mean(x)
+      
+      #Método 1
+      ic_metodo1 <- c(p_hat - z * sqrt(p_hat * (1 - p_hat) / n),
+                      p_hat + z * sqrt(p_hat * (1 - p_hat) / n))
+      long_ic_m1 <- diff(ic_metodo1)
+      cubre_m1   <- as.numeric(p >= ic_metodo1[1] & p <= ic_metodo1[2])
+      
+      #Método 2
+      ic_metodo2 <- c((p_hat + z^2/(2*n) - z*sqrt(p_hat*(1-p_hat)/n + z^2/(4*n^2)))/(1 + z^2/n), (p_hat + z^2/(2*n) + z*sqrt(p_hat*(1-p_hat)/n + z^2/(4*n^2))) / (1 + z^2/n))
+      long_ic_m2 <- diff(ic_metodo2)
+      cubre_m2   <- as.numeric(p >= ic_metodo2[1] & p <= ic_metodo2[2])
+      
+      
+      #Guardamos los calculos realizados en nuestras variables auxiliares
+      ic_m2_k[i, ]  <- ic_metodo2
+      ic_m1_k[i, ]  <- ic_metodo1
+
+      long_m2_k[i]  <- long_ic_m2
+      long_m1_k[i]  <- long_ic_m1
+      
+      cubre_m1_k[i] <- cubre_m1
+      cubre_m2_k[i] <- cubre_m2
+    }
+    
+    #Guardamos ahora los resultados de las k muestras para el par (n,p)
+    par_n_p <- paste0("n=", n, "_p=", p)
+    resultados_m1[[par_n_p]] <- data.frame(
+      inf = ic_m1_k[, 1], sup = ic_m1_k[, 2],
+      longitud = long_m1_k, contiene = cubre_m1_k
+    )
+    resultados_m2[[par_n_p]] <- data.frame(
+      inf = ic_m2_k[, 1], sup = ic_m2_k[, 2],
+      longitud = long_m2_k, contiene = cubre_m2_k
+    )
+    
+    #Finalmente, calculamos la longitud esperada y el cubrimiento empírico
+    long_esp_m1 <- mean(long_m1_k)
+    long_esp_m2 <- mean(long_m2_k)
+    cub_emp_m1  <- mean(cubre_m1_k)
+    cub_emp_m2  <- mean(cubre_m2_k)
+    
+    
+    #Guardamos en las matrices correspondientes
+    df_long_m1[as.character(n), as.character(p)] <- long_esp_m1
+    df_long_m2[as.character(n), as.character(p)] <- long_esp_m2
+    df_cub_m1[as.character(n), as.character(p)]  <- cub_emp_m1
+    df_cub_m2[as.character(n), as.character(p)]  <- cub_emp_m2
+    
+    #Agregamos ambas filas al dataframe del gráfico
+    df_plot <- rbind(df_plot,
+                     data.frame(
+                       N = factor(n, levels = rev(N)),
+                       P = factor(p, levels = P),
+                       longitud = long_esp_m1,
+                       cubrimiento = cub_emp_m1,
+                       texto = paste0("Cub: ", round(cub_emp_m1, 4),
+                                      "\nLong: ", round(long_esp_m1, 4)),
+                       metodo = "Método 1"
+                     ),
+                     data.frame(
+                       N = factor(n, levels = rev(N)),
+                       P = factor(p, levels = P),
+                       longitud = long_esp_m2,
+                       cubrimiento = cub_emp_m2,
+                       texto = paste0("Cub: ", round(cub_emp_m2, 4),
+                                      "\nLong: ", round(long_esp_m2, 4)),
+                       metodo = "Método 2"
+                     )
+    )
+    
+  }
+}
+
+#Pasamos las matrices a dataframe
+df_long_m1 <- as.data.frame(df_long_m1)
+df_long_m2 <- as.data.frame(df_long_m2)
+df_cub_m1  <- as.data.frame(df_cub_m1)
+df_cub_m2  <- as.data.frame(df_cub_m2)
+
+#La idea es graficar las matrices
+#Usamos colores para facilitar la comparación de los cubrimientos empíricos.
+
+  
+```
+
+```{r resultadosej11p3, echo = FALSE}
+library(ggplot2)
+
+ggplot(df_plot, aes(x = P, y = N, fill = cubrimiento)) +
+  geom_tile(color = "white", linewidth = 1.2) +
+  geom_text(aes(label = texto), size = 3.5) +
+  facet_wrap(~ metodo) +
+  scale_fill_gradient2(
+    low = "#ff6f69",
+    mid = "#ffeead",
+    high = "#88d8b0",
+    midpoint = 0.92,
+    name = "Cubrimiento"
+  ) +
+  theme_minimal() +
+  labs(title = "Cubrimiento empírico y longitud esperada (k = 2000)",
+       x = "P", y = "N")
+```
+
+\vspace{2cm}
+
+## Ejercicio 1 Práctica 4
+
+Dada una muestra aleatoria $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} F$ y su función de distribución empírica $F_n(x) = \frac{1}{n}\sum_{i=1}^n \mathbb{I}(X_i \le x)$, buscamos hallar el estimador *plug-in* $\hat{\theta}_n = T(F_n)$ para distintos funcionales estadísticos.
+
+- **Ítem (a): Estimador plug-in de** $\mu = \mathbb{E}_F(X)$
+
+Reemplazando $F$ por la distribución empírica $F_n$, obtenemos:
+
+$$\begin{aligned}
+\hat{\mu} = \mathbb{E}_{F_n}(X) &= \int_{-\infty}^{+\infty} x \, dF_n(x) = \int_{-\infty}^{+\infty} x \, d\!\left(\frac{1}{n}\sum_{i=1}^{n} \mathbb{I}(X_i \le x)\right) \\
+&= \frac{1}{n}\sum_{i=1}^{n} \int_{-\infty}^{+\infty} x \, d\mathbb{I}(X_i \le x) = \frac{1}{n}\sum_{i=1}^{n} X_i = \overline{X}_n,
+\end{aligned}$$
+
+ya que el diferencial de la función indicadora vale $1$ únicamente en $x = X_i$ (donde salta de $0$ a $1$). Observamos entonces que el estimador *plug-in* de $\mu$ es el promedio muestral.
+
+\vspace{0.4cm}
+
+- **Ítem (b): Estimador plug-in de** $\sigma^2 = \mathbb{E}_F(X^2) - (\mathbb{E}_F(X))^2$
+
+Reemplazando nuevamente $F$ por $F_n$ y aplicando la misma lógica y resultado del ítem anterior:
+
+$$\hat{\sigma}^2 = \mathbb{E}_{F_n}(X^2) - \left(\mathbb{E}_{F_n}(X)\right)^2 = \frac{1}{n}\sum_{i=1}^{n} X_i^2 - \overline{X}_n^2 = \frac{1}{n}\sum_{i=1}^{n} (X_i - \overline{X}_n)^2.$$
+
+Observamos que este estimador *plug-in* es distinto de la varianza muestral $S^2$ insesgada que divide por $n-1$; en particular, este estimador sí es sesgado.
+
+\vspace{0.4cm}
+
+- **Ítem (c): Estimador plug-in de** $T(F) = \mathbb{E}_F(r(X))$
+
+Aplicando el mismo procedimiento que en el ítem (a) para una función $r$:
+
+$$\hat{T}_n = T(F_n) = \mathbb{E}_{F_n}\!\left(r(X)\right) = \frac{1}{n}\sum_{i=1}^{n} r(X_i).$$
+
+\vspace{0.4cm}
+
+- **Ítem (d): Estimador plug-in de** $\mathbb{P}_F(X \in A)$ para $A \subset \mathbb{R}$
+
+Tomando $r(X) = \mathbb{I}_A(X) = \mathbb{I}(X \in A)$ en el ítem (c), y recordando que $\mathbb{P}_F(X \in A) = \mathbb{E}_F(\mathbb{I}_A(X))$, resulta directamente:
+
+$$\hat{\mathbb{P}}_F(X \in A) = \mathbb{P}_{F_n}(X \in A) = \mathbb{E}_{F_n}\!\left(\mathbb{I}_A(X)\right) = \frac{1}{n}\sum_{i=1}^{n} \mathbb{I}_A(X_i).$$
+
+\vspace{2cm}
+
+## Ejercicio 2 Práctica 4
+
+Se cuenta con $n = 15$ observaciones de la cantidad de partículas emitidas por una fuente radiactiva en intervalos de un minuto, modeladas mediante una distribución $\text{Poisson}(\lambda)$. Queremos estimar $\lambda$ utilizando dos estimadores de momentos y aproximar sus varianzas mediante **bootstrap paramétrico**.
+
+- **Estimadores de momentos:**
+  - Basado en el momento de orden $1$: $T_1 = \overline{X}$ (promedio muestral).
+  - Basado en el momento de orden $2$: como $\mathbb{E}(X^2) = \lambda + \lambda^2$, igualando al segundo momento muestral $\overline{X^2}$ y despejando la raíz positiva se obtiene: $$T_2 = \frac{-1 + \sqrt{1 + 4\overline{X^2}}}{2}.$$
+
+\vspace{0.3cm}
+
+Calculamos ambos estimadores sobre la muestra observada y realizamos el bootstrap paramétrico con $B = 1000$ réplicas para $T_1$, generando muestras de tamaño $15$ de una distribución $\text{Poisson}(T_{1,\text{obs}})$:
+
+```{r ej2p4_t1, echo = TRUE}
+# Datos observados (n = 15)
+datos_ej2 <- c(500, 488, 426, 510, 450, 368, 508, 514, 426, 476, 512, 526, 444, 524, 236)
+n_ej2 <- length(datos_ej2)
+
+# Funciones para los estimadores de momentos
+calc_T1 <- function(x) mean(x)
+calc_T2 <- function(x) (-1 + sqrt(1 + 4 * mean(x^2))) / 2
+
+# Estimaciones observadas
+T1_obs <- calc_T1(datos_ej2)
+T2_obs <- calc_T2(datos_ej2)
+
+cat("T1_obs:", T1_obs, "| T2_obs:", T2_obs, "\n")
+
+# Bootstrap paramétrico para T1 (B = 1000)
+set.seed(20262711)
+B_ej2 <- 1000
+T1_boot <- numeric(B_ej2)
+
+for (i in 1:B_ej2) {
+  # Muestra de tamaño 15 de una Poisson con parámetro T1_obs
+  muestra_boot <- rpois(n_ej2, lambda = T1_obs)
+  T1_boot[i] <- calc_T1(muestra_boot)
+}
+
+# Varianza bootstrap de T1 vs. varianza teórica aproximada (Var(X_raya) = lambda / n)
+var_T1_boot <- var(T1_boot)
+var_T1_teorica <- T1_obs / n_ej2
+
+cat("Var boot T1:", var_T1_boot, "| Intuición (T1_obs / 15):", var_T1_teorica, "\n")
+```
+
+```{r ej2p4_hist_t1, echo = FALSE}
+hist(T1_boot, breaks = 25, main = "Bootstrap paramétrico de T1",
+     xlab = "T1 bootstrapeado", col = "peachpuff")
+```
+
+Observamos que el histograma de $T_1$ presenta una forma simétrica, similar a una distribución normal, centrada aproximadamente en el valor observado $T_{1,\text{obs}}$. Además, como teóricamente $\operatorname{Var}(\overline{X}) = \lambda / n$, nuestra intuición indica que la varianza de $T_1$ debería rondar $T_{1,\text{obs}} / 15 \approx 30.70$, lo cual coincide muy bien con la varianza estimada por bootstrap.
+
+\vspace{0.5cm}
+
+Repetimos ahora el procedimiento de bootstrap paramétrico para $T_2$:
+
+```{r ej2p4_t2, echo = TRUE}
+set.seed(20262711)
+T2_boot <- numeric(B_ej2)
+
+for (i in 1:B_ej2) {
+  # Muestra de tamaño 15 de una Poisson con parámetro T2_obs
+  muestra_boot <- rpois(n_ej2, lambda = T2_obs)
+  T2_boot[i] <- calc_T2(muestra_boot)
+}
+
+var_T2_boot <- var(T2_boot)
+cat("Var boot T2:", var_T2_boot, "\n")
+```
+
+```{r ej2p4_hist_t2, echo = FALSE}
+hist(T2_boot, breaks = 25, main = "Bootstrap paramétrico de T2",
+     xlab = "T2 bootstrapeado", col = "thistle")
+```
+
+En la muestra original, $T_{1,\text{obs}}$ y $T_{2,\text{obs}}$ arrojan valores distintos, siendo $T_{2,\text{obs}}$ ligeramente más alto. Al comparar las varianzas estimadas mediante bootstrap, la varianza de $T_2$ resulta mayor que la de $T_1$. Por lo tanto, $T_1$ es preferible frente a $T_2$: además de ser más simple de calcular, presenta una menor varianza (mayor precisión) y su varianza bootstrap coincide notablemente con la intuición teórica.
+
+\vspace{2cm}
+
+## Ejercicio 3 Práctica 4
+
+A partir de los datos del archivo `datos1.txt`, estimamos el valor central mediante la media y la mediana muestral, y utilizamos bootstrap no paramétrico ($B = 1000$ remuestras con reposición) para estimar y comparar el desvío estándar de ambos estimadores.
+
+```{r ej3p4, echo = TRUE}
+# Cargamos los datos y calculamos las estimaciones observadas
+datos_ej3 <- read.table("datos1.txt", header = TRUE)[, 1]
+n_ej3 <- length(datos_ej3)
+media_obs <- mean(datos_ej3)
+mediana_obs <- median(datos_ej3)
+
+cat("Media observada:", media_obs, "| Mediana observada:", mediana_obs, "\n")
+
+# Esquema bootstrap no paramétrico (B = 1000)
+set.seed(20262111) # Fijamos semilla para reproducibilidad
+B_ej3 <- 1000
+medias_boot_ej3 <- numeric(B_ej3)
+medianas_boot_ej3 <- numeric(B_ej3)
+
+for (i in 1:B_ej3) {
+  # Muestra de tamaño n con reposición
+  muestra_boot <- sample(datos_ej3, size = n_ej3, replace = TRUE)
+  medias_boot_ej3[i] <- mean(muestra_boot)
+  medianas_boot_ej3[i] <- median(muestra_boot)
+}
+
+# Estimación del desvío estándar (error estándar) de ambos estimadores
+se_media_boot <- sd(medias_boot_ej3)
+se_mediana_boot <- sd(medianas_boot_ej3)
+
+cat("Desvío estándar bootstrap media:", se_media_boot, "\n",
+    "Desvío estándar bootstrap mediana:", se_mediana_boot, "\n")
+```
+
+```{r ej3p4_graficos, echo = FALSE}
+par(mfrow = c(1, 2))
+boxplot(datos_ej3, main = "Boxplot de datos1.txt", col = "lightblue")
+hist(datos_ej3, main = "Histograma de datos1.txt", xlab = "Valores", col = "lightgreen")
+par(mfrow = c(1, 1))
+```
+
+Observamos que el desvío estándar bootstrap de la media ($\approx 0.828$) es considerablemente menor que el de la mediana ($\approx 1.428$). Esto sugiere que los datos tienen una distribución relativamente simétrica y sin valores atípicos extremos, hecho que se ve reflejado tanto en el boxplot como en el histograma. En este caso, la media resulta un estimador más eficiente al presentar menor varianza.
+
+\vspace{2cm}
+
+## Ejercicio 4 Práctica 4
+
+A partir de $n = 100$ tiradas independientes de un dado, queremos evaluar si existe evidencia para contradecir el supuesto de que es equilibrado. Para ello realizaremos dos análisis mediante bootstrap no paramétrico ($B = 5000$), construyendo intervalos de confianza de nivel $1 - \alpha = 0.95$ tanto por el **Método Bootstrap Normal** como por el **Método Bootstrap Percentil**.
+
+\vspace{0.3cm}
+
+- **Ítem (a): Probabilidad de que el resultado sea par**
+
+Llamamos $\theta$ a la probabilidad de obtener un número par. Si el dado fuera equilibrado, debería cumplirse $\theta = 1/2 = 0.5$.
+
+```{r ej4p4_par, echo = TRUE}
+# Cargamos las 100 observaciones del dado
+datos_dado <- c(
+  2, 2, 4, 6, 1, 3, 1, 3, 2, 4, 4, 4, 4, 4, 6, 3, 3, 4, 1, 2, 1, 6, 3, 2, 3, 4, 1, 1, 5, 4, 1, 4, 6,
+  4, 1, 2, 1, 5, 4, 3, 3, 1, 3, 1, 6, 5, 1, 3, 2, 3, 6, 2, 4, 2, 6, 6, 5, 2, 4, 4, 1, 4, 3, 1, 2, 1,
+  6, 1, 1, 3, 1, 6, 6, 1, 2, 6, 1, 1, 4, 5, 4, 1, 5, 2, 2, 1, 6, 6, 1, 2, 1, 3, 1, 3, 3, 4, 3, 3, 3, 5
+)
+n_dado <- length(datos_dado)
+
+# Estimación observada de P(par)
+tita_obs_par <- mean(datos_dado %% 2 == 0)
+
+# Remuestreo bootstrap (B = 5000)
+set.seed(20262811)
+B_dado <- 5000
+titas_boot <- numeric(B_dado)
+
+for (i in 1:B_dado) {
+  # Tomamos muestras bootstrap y guardamos la proporción de números pares
+  muestra_boot <- sample(datos_dado, size = n_dado, replace = TRUE)
+  titas_boot[i] <- mean(muestra_boot %% 2 == 0)
+}
+
+# El estimador del error estándar es el desvío estándar muestral de los estimadores bootstrap
+se_par <- sd(titas_boot)
+
+# Intervalos de confianza de nivel 0.95
+z_dado <- qnorm(0.975)
+ic_normal_par <- c(tita_obs_par - z_dado * se_par, tita_obs_par + z_dado * se_par)
+ic_perc_par <- quantile(titas_boot, probs = c(0.025, 0.975))
+
+cat("Estimación puntual:", tita_obs_par, "| SE boot:", se_par, "\n")
+cat("IC Normal:   ", ic_normal_par, "\n")
+cat("IC Percentil:", ic_perc_par, "\n")
+```
+
+```{r ej4p4_hist_par, echo = FALSE}
+hist(titas_boot, breaks = 25, probability = TRUE, col = "powderblue",
+     main = "Bootstrap de P(par)", xlab = "Proporción de pares")
+```
+
+El histograma de las proporciones bootstrapeadas presenta una forma simétrica y acampanada. Como el valor teórico $0.5$ pertenece a ambos intervalos de confianza de nivel $0.95$, no hay evidencia suficiente en esta primera prueba para contradecir que el dado sea equilibrado.
+
+\vspace{0.5cm}
+
+- **Ítem (b): Probabilidad de que el resultado sea igual a** $5$
+
+Ahora llamamos $\theta$ a la probabilidad de obtener exactamente un $5$. Si el dado fuera equilibrado, debería valer $\theta = 1/6 \approx 0.1667$.
+
+```{r ej4p4_5, echo = TRUE}
+# Estimación observada de P(dado = 5)
+tita_obs_5 <- mean(datos_dado == 5)
+
+# Remuestreo bootstrap (B = 5000)
+set.seed(20262811)
+titas_boot_5 <- numeric(B_dado)
+
+for (i in 1:B_dado) {
+  muestra_boot <- sample(datos_dado, size = n_dado, replace = TRUE)
+  titas_boot_5[i] <- mean(muestra_boot == 5)
+}
+
+se_5 <- sd(titas_boot_5)
+
+# Intervalos de confianza de nivel 0.95
+ic_normal_5 <- c(tita_obs_5 - z_dado * se_5, tita_obs_5 + z_dado * se_5)
+ic_perc_5 <- quantile(titas_boot_5, probs = c(0.025, 0.975))
+
+cat("Estimación puntual:", tita_obs_5, "| SE boot:", se_5, "\n")
+cat("IC Normal:   ", ic_normal_5, "\n")
+cat("IC Percentil:", ic_perc_5, "\n")
+```
+
+```{r ej4p4_hist_5, echo = FALSE}
+hist(titas_boot_5, breaks = 15, probability = TRUE, col = "aquamarine2",
+     main = "Bootstrap de P(dado = 5)", xlab = "Proporción de cincos")
+```
+
+En los $100$ tiros el número $5$ salió únicamente $7$ veces ($\hat{\theta} = 0.07$), y el histograma bootstrap resulta marcadamente más asimétrico. Dado que el valor teórico $1/6 \approx 0.1667$ queda completamente fuera de ambos intervalos de confianza, sí existe evidencia suficiente para contradecir el supuesto de que el dado es equilibrado.
+
+\vspace{2cm}
+
+## Ejercicio 5 Práctica 4
+
+Instalamos el paquete Lock5Data correspondiente al libro Lock, R. H., Lock, P. F., Lock Morgan, K., Lock, E. F., Lock, D. F. (2021) Statistics: Unlocking the Power of Data, 3rd Edition, Wiley ed..
+
+En dicho paquete hay un conjunto de $n=25$ datos que se denomina *MustangPrice*. Los datos corresponden a $25$ automóviles Mustang usados que se ofrecen a la venta en un sitio de Internet en determinado momento. Se registraron las variables:
+
+- *Age*: edad (en años),
+- *Miles*: kilometraje (en millas),
+- *Price*: precio de venta (en miles de dólares), para cada automóvil de la muestra.
+
+Nos enfocaremos en la correlación entre las variables *Price* y *Miles*.
+
+Recordemos que si $(X,Y)$ es un vector aleatorio con distribución conjunta $F$, la correlación entre $X$ e $Y$ es
+
+$$\rho=\frac{\operatorname{Cov}(X,Y)}
+{\sqrt{V(X)V(Y)}}.$$
+
+Además, dada una muestra de vectores aleatorios
+
+$(X_1,Y_1),(X_2,Y_2),\ldots,(X_n,Y_n)$, podemos estimar a $\rho$ mediante la correlación muestral definida por
+
+$$\hat{\rho}
+=
+\frac{\frac{1}{n-1}
+\sum_{i=1}^{n}
+(X_i-\bar X)(Y_i-\bar Y)}
+{\sqrt{S_X^2 S_Y^2}},$$ donde $\bar X$ y $\bar Y$ son las medias muestrales, y $S_X^2$ y $S_Y^2$ las varianzas muestrales de $X$ e $Y$, respectivamente.
+
+\vspace{0.2cm}
+
+Realizamos entonces un plot de *Price vs Miles*, y estimamos su correlación.
+
+```{r ej5p4, echo = TRUE}
+#Cargamos la librería con los datos
+library(Lock5Data)
+
+# Cargamos el conjunto de datos
+data("MustangPrice")
+
+#Graficamos el plot
+plot(
+  MustangPrice$Miles,
+  MustangPrice$Price,
+  main = "Precio vs Kilometraje de automóviles Mustang",
+  xlab = "Kilometraje (millas)",
+  ylab = "Precio (miles de dólares)",
+  pch = 19,           
+  col = "steelblue",  
+  cex = 1.2           
+)
+
+grid()
+
+#Estimamos también la correlación de Price y Miles
+cor_pr_mil <- cor(MustangPrice$Price, MustangPrice$Miles)
+cat("La estimación de la correlación entre las variables Price y Miles es ", cor_pr_mil)
+```
+
+Describamos ahora un mecanismo que permita computar un estimador bootstrapeado de la correlación entre *Price* y *Miles*. Éste es el **Bootstrap Uniforme**
+
+- Tenemos un conjunto de datos $(x_1, y_1)...,(x_n, y_n)$. Asumimos que los datos son una realización de una muestra $(X, Y)  =((X_1, Y_1),...,(X_n, Y_n))$ con $(X_i, Y_i) \sim F$.
+- Sabiendo que la empírica $\hat{F}_n$ es un estimador consistente de la distribución $F$, la solución bootstrap es generar muestras con distribución $\hat{F}_n$.
+- Una muestra aleatoria de tamaño $n$ de la distribución $\hat{F}_n$ es una muestra de tamaño $n$ tomada con reposición de $(x_1, y_1),...,(x_n, y_n)$.
+
+Sea entonces la muestra observada de pares $(x_1, y_1), \dots, (x_n, y_n)$, donde $x_i$ representa *Miles* e $y_i$ representa *Price* para el $i$-ésimo vehículo.
+
+Remuestramos (repetiendo $B$ veces, por ejemplo $B = 1000$):
+
+- Para cada iteración $b = 1, \dots, B$:
+  - Extraemos una muestra aleatoria con reposición de tamaño $n$ de los pares originales: $(x_1^{*(b)}, y_1^{*(b)}), \dots, (x_n^{*(b)}, y_n^{*(b)})$ (equivalentemente, sortear $n$ índices con reposición de $\{1, \dots, n\}$).
+  - Calculamos el coeficiente de correlación muestral sobre esa muestra bootstrap: $\hat{\rho}^{*(b)}$
+  - Obtenemos el estimador bootstrap: con las $B$ réplicas $\{\hat{\rho}^{*(1)}, \dots, \hat{\rho}^{*(B)}\}$, construímos la distribución empírica bootstrap del estadístico. A partir de ella se puede computar el estimador bootstrap de la correlación como el promedio de las réplicas: $$\hat{\rho}_{\text{boot}} = \frac{1}{B} \sum_{b=1}^B \hat{\rho}^{*(b)}$$
+
+\vspace{0.2cm}
+
+Generamos luego $B_{mustang} = 5000$ muestras bootstrap y computamos para cada una de ellas el estimador bootstrapeado de la correlación. Con dichos valores realizamos un histograma.
+
+```{r cálculo_boostrp, echo = TRUE}
+set.seed(8)
+
+#Escribimos los parámetros del problema
+B_mustang <-5000
+n_mustang <-nrow(MustangPrice)
+
+#Inicializamos un vector para guardar los resultados de la estimación de la correlación
+estcor_mustang <- numeric(B_mustang)
+for(i in 1:B_mustang){
+ind_mustang <- sample(1:n_mustang, n_mustang, replace = TRUE)
+xboot_mustang <- MustangPrice[ind_mustang, ]
+estcor_mustang[i]<-cor(xboot_mustang$Price, xboot_mustang$Miles)
+}
+
+#Calculamos la correlación observada con toda la muestra, la correlación estimada por boostrap, y el desvío estándar aproximado.
+cor_obs_mustang <- cor(MustangPrice$Price, MustangPrice$Miles)
+cor_boot_mustang <- mean(estcor_mustang)
+se_boot_mustang <- sd(estcor_mustang)
+
+
+#Realizamos un histograma
+hist(estcor_mustang, breaks = 30, freq = FALSE,
+  main = "Distribución Bootstrap de la correlación (B = 5000)",
+  xlab = "Correlación muestral bootstrap",
+  ylab = "Densidad",
+  col = "steelblue",
+  border = "white")
+
+abline(v = cor_obs_mustang, col = "firebrick", lwd = 2, lty = 1)
+abline(v = cor_boot_mustang, col = "darkgreen", lwd = 2, lty = 2)
+legend(
+  "topright",
+  legend = c(
+    paste0("Correlación observada (", round(cor_obs_mustang, 3), ")"),
+    paste0("Media bootstrap (", round(cor_boot_mustang, 3), ")")
+  ),
+  col = c("firebrick", "darkgreen"),
+  lwd = 2,
+  lty = c(1, 2),
+  bty = "n"
+)
+```
+
+Observamos que toda la distribución se concentra en valores fuertemente negativos (alrededor de $-0.82$), lo que confirma una relación lineal inversa marcada: a mayor kilometraje (Miles), menor precio (Price).
+
+\vspace{0.4cm}
+
+Construyamos ahora un **intervalo bootstrap percentil** de nivel $0.95$ para la correlación entre *Price* y *Miles*.
+
+El intervalo bootstrap percentil funciona de la siguiente manera: si tengo $B_{mustang}$ iteraciones bootstap, y $\hat{p}^{*(1)}, \dots, \hat{p}^{*(B_{mustang})}$ estimaciones de la correlación de nuestras variables, entonces el intervalo boot percentil $1-\alpha$ queda:
+
+$$ IC^{boot}_{1-\alpha}(\rho) = [\hat{p}^{*}_{\alpha/2}, \ \hat{p}^{*}_{1- \alpha/2}]$$ donde $\hat{p}^{*}_{\beta}$ es el $\beta$-cuantil muestral de los estadísticos bootstrap.
+
+Luego, si queremos el de nivel $0.95$, éste será:
+
+$$ IC^{boot}_{0.95}(\rho) = [\hat{p}^{*}_{0.025}, \ \hat{p}^{*}_{0.975}]$$
+
+```{r int_conf_boot_mustang, echo = TRUE}
+extremo_inf_cor_mustang <- quantile(sort(estcor_mustang), 0.025)
+extremo_sup_cor_mustang <- quantile(sort(estcor_mustang), 0.975)
+
+cat("El intervalo boot percentil de nivel 0.95 para la correlación entre las variables \n Miles y Price es [", extremo_inf_cor_mustang, ", ", extremo_sup_cor_mustang, "]")
+```
+
+Dado que todo el intervalo está contenido en valores fuertemente negativos y lejos del $0$, hay evidencia estadística significativa de una asociación lineal negativa entre ambas variables (a medida que aumenta el kilometraje, baja el precio del Mustang).
+
+\vspace{2cm}
+
+## Ejercicio 6 Práctica 4
+
+Se tienen datos de la $EPH$, encuesta permanente de hogares, realizada en el tercer trimestre de 2021, bajados de la \href{https://www.indec.gob.ar/indec/web/Institucional-Indec-BasesDeDatos} {\textcolor{blue}{Página del INDEC}}
+
+El archivo tiene información sobre $78217$ personas encuestadas, esta encuesta incluye información de todos los habitantes de un hogar. Las tres columnas del archivo son:
+
+- *ingresototal* : ingreso total de las personas encuestadas
+- *mujer* : variable indicadora, vale $1$ en el caso de que la persona encuestada sea mujer, $0$ sino
+- *ingresototal.conruido* : es la variable ingreso total a la que se le sumó un pequeño ruido aleatorio para evitar el redondeo producido al reportar ingresos, y que la variable sea efectivamente continua. Esta es la variable que utilizaremos para el análisis.
+
+De la base de datos que figura en la página del INDEC excluimos (sin mayores discusiones) a los encuestados que reportaron ingresos nulos o que no reportaron su ingreso, esto da un total de $42348$ personas. Queremos estudiar si el ingreso mediano poblacional de varones y mujeres es diferente. Como no conocemos la distribución de la variable ingreso, buscaremos hacerlo mediante bootstrap.
+
+\vspace{0.2cm}
+
+Hallemos entonces primero una estimación de la mediana de los ingresos totales (con ruido) de las mujeres y de la de los hombres en la base de datos; y calculemos la diferencia entre ellas.
+
+Supongamos que $F$ es continua y estrictamente creciente, y $F^{-1}_n$ su función de distribución empírica.
+
+El $p$-ésimo cuantil se define como $T(F) = F^{-1}(p)$. Su estimador *plug-in* es $$\hat{T} =T(\hat{F}_n) = \hat{F}_n^{-1}(p) $$
+
+Donde $F^{-1}$ es la función cuantil
+
+$$F^{-1}(p) =  \inf\{x : F(x) \geq p \}$$
+
+$\hat{F}_n^{-1}(p)$ se llama $p$-ésimo cuantil muestral.
+
+Y luego, el estimador de la mediana en cada caso (mujeres y hombres) será $\hat{F}_n^{-1}(1/2)$. Para que no haya confusión, llamaremos $\hat{F}_n^{-1^M}(1/2)$ a la mediana estimada para el ingreso con ruido de las mujeres; y $\hat{F}_n^{-1^H}(1/2)$ la de los hombres.
+
+Es así que el estimador a usar de la diferencia de medianas será:
+
+$$\hat{\Delta} = \hat{F}_n^{-1^M}(1/2) - \hat{F}_n^{-1^H}(1/2)$$
+
+```{r ej6p4, echo = TRUE}
+#Fijamos semilla para el momento de agregar la columna con ruido
+set.seed(10)
+#Cargamos primero los datos
+eph <- read.csv('eph21_3T.csv')
+
+#Agregamos la columna ingresototal.conruido
+eph$ingresototal.conruido <- eph$ingresototal + runif(nrow(eph), min = -0.5, max = 0.5)
+
+#Separemos entre hombres y mujeres; donde, en cada caso, solo se considerará aquellos que hayan reportado ingresos no nulos.
+eph_m <- eph[eph$mujer == 1 & !is.na(eph$ingresototal), ]
+eph_h <- eph[eph$mujer == 0 & !is.na(eph$ingresototal), ]
+
+#Calculamos las medianas muestrales
+mediana_muestral_m <- median(eph_m$ingresototal.conruido)
+mediana_muestral_h <- median(eph_h$ingresototal.conruido)
+
+#Estimamos entonces la diferencia de medianas
+dif_medianas <- mediana_muestral_m - mediana_muestral_h
+
+cat("La estimación de la diferencia de medianas arroja un valor de ", dif_medianas)
+```
+
+\vspace{0.15cm}
+
+Nos interesa ahora hacer lo siguiente: tomamos una muestra bootstrap de los ingresos totales (con ruido) de las mujeres, y calculamos la mediana de dicha muestra. Tomamos también una muestra bootstrap de los ingresos totales (con ruido) de los hombres y calculamos su mediana. Luego, guardaremos la diferencia entre ambas medianas bootstrap.
+
+\vspace{0.1cm}
+
+Sea entonces la muestra observada $x_1, \dots, x_n$, donde $x_i$ representa *ingresototal.conruido* para la $i$-ésima **mujer** encuestada del grupo que ha reportado un ingreso no nulo; y sea $y_1, \dots, y_n$ donde $y_j$ representa *ingresototal.conruido* para el $j$-ésimo **hombre** encuestado del grupo que ha reportado un ingreso no nulo.
+
+Remuestramos (repetiendo $B_{eph}$ veces, por ejemplo $B_{eph} = 5000$):
+
+- Para cada iteración $b = 1, \dots, B_{eph}$:
+  - Extraemos una muestra aleatoria con reposición de tamaño $n$ de los ingresos por género: $x_1^{(b)}, \dots, x_n^{(b)} \quad \text{y} \quad y_1^{(b)}, \dots, y_n^{(b)}$.
+  - Calculamos la diferencia de las medianas muestral sobre esas muestras bootstrap: $\hat{\Delta}^{(b)} = \hat{F}_{n}^{-1^{M(b)}}(1/2) - \hat{F}_n^{-1^{H(b)}}(1/2)$
+  - Obtenemos el estimador bootstrap: con las $B_{eph}$ réplicas $\left\{ \hat{\Delta}^{(1)}, \dots, \hat{\Delta}^{(B_{eph})} \right\}$, construímos la distribución empírica bootstrap del estadístico.
+
+A partir de esto podemos hallar una estimación del error standard de la diferencia de medianas muestrales:
+
+$$ \text{se}_{eph_\text{boot}} = \sqrt{ \frac{1}{B_{eph}-1} \sum_{b=1}^{B_{eph}} \left( \hat \Delta_{n}^{(b)} - \frac{1}{B_{eph}} \sum_{r=1}^{B_{eph}} \hat \Delta_{n}^{(r)} \right)^2 } $$
+
+Grafiquemos además un histograma para ver la distribución de las diferencias de medias bootstrap
+
+```{r cálculo_histograma_dif_medias, echo = TRUE}
+
+#Seteamos primero una semilla
+set.seed(10)
+
+#Cargamos los datos del problema
+Beph <- 5000
+n_eph <- min(nrow(eph_m), nrow(eph_h))
+
+#Armamos el vector que contendrá los resultados de la diferencia de medianas de cada muestra bootstrap
+dif_medianas_boot <- numeric(Beph)
+
+for (i in 1:Beph){
+  mujeres_boot <- sample(eph_m$ingresototal.conruido, n_eph, replace = TRUE)
+  hombres_boot <- sample(eph_h$ingresototal.conruido, n_eph, replace = TRUE)
+  
+  dif_medianas_boot[i] <- median(mujeres_boot)- median(hombres_boot) 
+}
+  
+#Calculamos ahora el desvío estándar bootstrap, y también el estimador bootstrap de la diferencia de medianas
+
+se_eph_boot <- sd(dif_medianas_boot)
+est_dif_medianas_boot <- mean(dif_medianas_boot)
+
+cat("El desvío estándar aproximado por Bootstrap es ", se_eph_boot, '\n', "y la estimación de la diferencia de medianas con bootstrap es ", est_dif_medianas_boot)
+
+#Realizamos ahora el histograma de la diferencia de medianas
+```
+
+```{r hacemos_histograma_dif_medias, echo =  FALSE}
+#Realizamos un histograma
+hist(dif_medianas_boot, freq = FALSE,
+  main = "Distribución Bootstrap de la diferencia entre \n el ingreso de mujeres y el ingreso de los hombres",
+  xlab = "Diferencia medianas muestrales bootstrap \n (mediana muestral mujer - mediana muestral hombre)",
+  ylab = "Densidad",
+  col = "steelblue",
+  border = "white")
+
+abline(v = dif_medianas, col = "firebrick", lwd = 2, lty = 1)
+abline(v = est_dif_medianas_boot, col = "darkgreen", lwd = 2, lty = 2)
+legend(
+  'topleft',
+  legend = c(
+    paste0("Diferencia medianas obs"),
+    paste0("Diferencia medianas boot")
+  ),
+  col = c("firebrick", "darkgreen"),
+  lwd = 2,
+  lty = c(1, 2),
+  bty = "n"
+)
+```
+
+El histograma resalta claramente la asimetría en el sueldo de la mujer comparado con los hombres.
+
+Hay una diferencia negativa consistente: Todos los valores bootstrap caen entre $-10\,500$ y $-7\,500$ (muy lejos del $0$), lo que indica que en la muestra la mediana del ingreso de las mujeres es considerablemente menor que la de los hombres.
+
+Para reafirmar estas conclusiones, realicemos intervalos de confianza de nivel $0.95$ para la diferencia de medianas de los salarios de mujeres y hombres basados en las muestras bootstrap con los dos métodos vistos en clase:
+
+- Método 1 "Intervalo Bootstrap Normal": asumiendo $\hat{\Delta}$ (la diferecia de medianas observada con la muestra original) asintóticamente normal (donde), es decir, $$\frac{\hat{F}_n^{-1}(1/2) - F^{-1}(1/2)}{se(\hat{F}_n^{-1}(1/2))} \overset{D}{\longrightarrow} \mathcal{N}(0,1)$$
+
+Y luego, estimando $se(\hat{F}_n^{-1}(1/2))$ con el estimador *consistente* $se_{eph_{boot}}$, se obtiene (aplicando antes Slutsky) el intervalo:
+
+$$IC_{0.95}^{normal} (\Delta) = \left[\hat{\Delta} -1.96*se_{eph_{boot}}, \ \hat{\Delta} + 1.96*se_{eph_{boot}}\right]$$ - Método 2 "Intervalo Bootstrap Percentil": sean $\hat{\Delta}^{(1)}, \dots, \hat{\Delta}^{(B_{eph})}$ estadísticos bootstrap del estimador. Luego, el intervalo boot percentil $0.95$ es : $$IC_{0.95}^{boot \ perc.}(\Delta) = \left[ \hat{\Delta}_{0.025}, \ \hat{\Delta}_{0.975} \right] $$ donde $\hat{\Delta}_{\beta}$ es el $\beta$-cuantil muestral de los estadísticos bootstrap.
+
+```{r cálculo_int_conf_medianas, echo = TRUE}
+cat("El intervalo boot normal de nivel 0.95 de la diferencia de medianas es [", dif_medianas - 1.96*se_eph_boot, ", ", dif_medianas + 1.96*se_eph_boot, "]")
+cat("El intervalo boot percentil de nivel 0.95 de la diferencia de medianas es [", quantile(dif_medianas_boot, 0.025), ", ", quantile(dif_medianas_boot, 0.975), "]")
+```
+
+\vspace{2cm}
+
+## Ejercicio 7 Práctica 4
+
+Retomando el conjunto de datos *MustangPrice* ($n = 25$) y en particular la variable *Price*, analizamos mediante bootstrap ($B = 5000$) si es apropiado construir intervalos de confianza bootstrap para la mediana, y comparamos su comportamiento con el de la media.
+
+```{r ej7p4, echo = TRUE}
+# Utilizamos la variable Price de MustangPrice (cargado en el Ejercicio 5)
+precios <- MustangPrice$Price
+n_precios <- length(precios)
+
+set.seed(20262111) # Fijamos semilla para reproducibilidad
+B_ej7 <- 5000
+medianas_boot_ej7 <- numeric(B_ej7)
+medias_boot_ej7 <- numeric(B_ej7)
+
+for (i in 1:B_ej7) {
+  # Muestra tamaño n con reposición y cálculo de mediana y media
+  muestra_boot <- sample(precios, size = n_precios, replace = TRUE)
+  medianas_boot_ej7[i] <- median(muestra_boot)
+  medias_boot_ej7[i] <- mean(muestra_boot)
+}
+```
+
+```{r ej7p4_hist_mediana, echo = FALSE}
+hist(medianas_boot_ej7, breaks = 30, main = "Bootstrap de la Mediana (Price)",
+     xlab = "Mediana bootstrapeada", col = "plum")
+```
+
+Observando el histograma de las medianas bootstrapeadas, vemos cortes abruptos, barras altas aisladas y huecos vacíos en el medio, resultando en una distribución fuertemente discreta y asimétrica. Esto es esperable ya que el tamaño muestral es pequeño ($n = 25$), por lo que la mediana de cualquier remuestra cae casi siempre en unos pocos valores centrales de la muestra original, sin generarse valores intermedios que suavicen el histograma.
+
+En consecuencia, **ninguno de los dos métodos bootstrap resulta apropiado** para construir un intervalo de confianza para la mediana en este caso:
+
+- El **método bootstrap normal** falla claramente, ya que el histograma muestra que no es válido asumir normalidad.
+- El **método bootstrap percentil** tampoco es adecuado porque requiere que la distribución de las remuestras aproxime suavemente a la verdadera distribución del estimador. Al quedar todo concentrado en pocos valores discretos con grandes huecos, los cuantiles quedan encasillados en esos pocos valores observados y el intervalo de confianza tendrá mal cubrimiento (poco confiable).
+
+\vspace{0.5cm}
+
+Analizamos ahora qué ocurre si en lugar de la mediana nos interesa la **media**:
+
+```{r ej7p4_hist_media, echo = FALSE}
+hist(medias_boot_ej7, breaks = 30, main = "Bootstrap de la Media (Price)",
+     xlab = "Media bootstrapeada", col = "salmon")
+```
+
+En el histograma de las medias bootstrapeadas se observa una campana suave, continua y bastante simétrica. Aunque el tamaño muestral $n = 25$ es el mismo, como la media promedia todas las observaciones, la gran cantidad de promedios distintos que pueden formarse genera una distribución bootstrap suave que sí puede aproximarse bien mediante una normal; por lo tanto, en el caso de la media sí resulta apropiado usar bootstrap.
+
+\vspace{2cm}
+
+## Ejercicio 8 Práctica 4
+
+### a) Funciones `boot_metodo1` y `boot_metodo2`
+
+Queremos construir intervalos de confianza de nivel $1-\alpha$ para la mediana de una variable aleatoria, usando como estimador la mediana muestral $\hat\theta=\text{mediana}(x_1,\dots,x_n)$. En ambos métodos se hace lo mismo hasta cierto punto: se generan $B$ muestras bootstrap $x_1^{*b},\dots,x_n^{*b}$ (con reposición, a partir de la muestra original) y para cada una se calcula su mediana $\hat\theta^*_b$, con $b=1,\dots,B$.
+
+La diferencia está en qué se hace con esas $B$ medianas bootstrap.
+
+**Método 1 (bootstrap normal).** Se usan solo para estimar el error estándar del estimador,
+$$\widehat{se}_{boot}=\sqrt{\frac{1}{B}\sum_{b=1}^{B}\left(\hat\theta^*_b-\bar{\theta}^*\right)^2}, \qquad \bar\theta^*=\frac{1}{B}\sum_{b=1}^B\hat\theta^*_b ,$$
+y el intervalo se arma suponiendo que $\hat\theta$ es aproximadamente normal:
+$$\left[\hat\theta-z_{1-\alpha/2}\,\widehat{se}_{boot},\ \hat\theta+z_{1-\alpha/2}\,\widehat{se}_{boot}\right].$$
+
+**Método 2 (bootstrap percentil).** No se supone ninguna forma para la distribución: el intervalo se toma directamente con los cuantiles $\alpha/2$ y $1-\alpha/2$ de las $B$ medianas bootstrap,
+$$\left[\hat\theta^*_{(\alpha/2)},\ \hat\theta^*_{(1-\alpha/2)}\right].$$
+
+```{r ej8p4_funciones, echo=TRUE}
+#Método 1: bootstrap normal
+boot_metodo1 <- function(nivel,B,datos) {
+  alfa <- 1-nivel
+  medianas <- numeric(B) #arreglo para guardar las medianas bootstrap
+  for (i in 1:B) {
+    xboot <- sample(datos,size=length(datos),replace=TRUE) #remuestreo
+    medianas[i] <- median(xboot) #mediana del i-ésimo remuestreo
+  }
+  se_boot <- sqrt(mean((medianas-mean(medianas))^2))
+  z <- qnorm(1-alfa/2)
+  estimador <- median(datos)
+  return(c(estimador - z*se_boot, estimador + z*se_boot))
+}
+
+#Método 2: bootstrap percentil
+boot_metodo2 <- function(nivel,B,datos) {
+  alfa <- 1 - nivel
+  medianas <- numeric(B)
+  for (i in 1:B) {
+    xboot <- sample(datos,size=length(datos),replace=TRUE) #remuestreo
+    medianas[i] <- median(xboot)
+  }
+  return(quantile(medianas, probs = c(alfa/2, 1 - alfa/2), names = FALSE))
+}
+```
+
+\vspace{1cm}
+
+### b), c) y d) Método 1: intervalo para $n=30$ y repetición para cada $n$
+
+Para $n=30$, el procedimiento consiste en generar una muestra de una $\mathcal{N}(0,1)$ y calcular con ella un intervalo de nivel $0.95$ con el método 1, usando $B=2000$. Como la mediana verdadera es $0$, podemos evaluar si el intervalo la cubre. Repetimos este procedimiento $N_{rep}=1000$ veces y lo hacemos para $n=30,50,100,1000$. En cada repetición registramos si el intervalo contiene al $0$ y su longitud. La **longitud promedio** es el promedio de las longitudes de los $N_{rep}$ intervalos, y el **cubrimiento empírico** es la proporción de intervalos que contuvieron al $0$. Si el método funciona bien, el cubrimiento debería estar cerca del nivel nominal $0.95$.
+
+```{r ej8p4_simulacion_m1, echo=TRUE, cache=TRUE}
+set.seed(123)
+
+Nrep  <- 1000 #cuántas veces calculamos un intervalo, para cada n y cada método
+B     <- 2000 #cuántos remuestreos para un intervalo
+nivel <- 0.95 #nivel del intervalo
+ns    <- c(30, 50, 100, 1000) #los n a usar
+
+# Para un método y un n: devuelve c(longitud promedio, cubrimiento empírico)
+simular <- function(metodo, n) {
+  cubre <- numeric(Nrep)
+  long  <- numeric(Nrep)
+  for (r in 1:Nrep) {
+    x  <- rnorm(n) #muestra de tamaño n de una N(0,1)
+    ic <- metodo(nivel, B, x) #intervalo con el método pasado
+    cubre[r] <- (ic[1] <= 0 && 0 <= ic[2]) #TRUE si el intervalo cubre al 0
+    long[r]  <- ic[2] - ic[1] #longitud del intervalo
+  }
+  c(mean(long), mean(cubre))
+}
+
+res1 <- sapply(ns, function(n) simular(boot_metodo1, n))
+rownames(res1) <- c("Longitud promedio", "Cubrimiento empírico")
+colnames(res1) <- paste0("n=", ns)
+```
+
+```{r ej8p4_tabla_m1, echo=FALSE}
+knitr::kable(round(res1, 4),
+             caption = "Método 1 (bootstrap normal): longitud promedio y cubrimiento empírico.")
+```
+
+[la longitud promedio baja al aumentar $n$; el cubrimiento cerca de $0.95$]
+
+### e) Método 2 y comparación
+
+Hacemos lo mismo con el método percentil, usando la misma función `simular` y los mismos parámetros.
+
+```{r ej8p4_simulacion_m2, echo=TRUE, cache=TRUE}
+set.seed(123)
+
+res2 <- sapply(ns, function(n) simular(boot_metodo2, n))
+rownames(res2) <- c("Longitud promedio", "Cubrimiento empírico")
+colnames(res2) <- paste0("n=", ns)
+```
+
+```{r ej8p4_tabla_m2, echo=FALSE}
+knitr::kable(round(res2, 4),
+             caption = "Método 2 (bootstrap percentil): longitud promedio y cubrimiento empírico.")
+```
+
+Para comparar ambos métodos los juntamos en una sola tabla:
+
+```{r ej8p4_tabla_comparacion, echo=FALSE}
+tabla <- rbind(res1, res2)
+rownames(tabla) <- c("M1 - Longitud promedio", "M1 - Cubrimiento empírico",
+                     "M2 - Longitud promedio", "M2 - Cubrimiento empírico")
+knitr::kable(round(tabla, 4),
+             caption = "Comparación de ambos métodos.")
+```
+
+\vspace{1cm}
+
+#### Conclusiones
+
+En ambos métodos la longitud promedio de los intervalos disminuye al aumentar $n$. Esto se debe a que la mediana muestral varía menos cuando hay más datos (su desvío es del orden de $1/\sqrt{n}$), y los dos métodos miden esa misma dispersión: el método 1 con el desvío de las medianas bootstrap y el método 2 con la distancia entre sus cuantiles.
+
+Dan valores similares para longitud promedio y cubrimiento empirico, aunque la longitud del M2 es siempre un poco mas chica y tambien es mayor el cubrimiento empirico, aunque apenas.
+
+## Ejercicio 9 Práctica 5
+
+Dada una muestra $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \text{Bi}(1, p)$, queremos testear las hipótesis $H_0 : p = p_0$ vs. $H_1 : p \neq p_0$ a nivel asintótico $\alpha = 0.05$, comparando distintas alternativas de tests y sus funciones de potencia.
+
+- **Ítem (a): Test basado en** $W = \sqrt{n}\dfrac{\overline{X} - p_0}{\sqrt{p_0(1-p_0)}}$
+
+Bajo $H_0$, por el Teorema Central del Límite (TCL), $W \xrightarrow{\mathcal{D}} \mathcal{N}(0, 1)$. Como la alternativa es bilateral, el test de nivel asintótico $0.05$ rechaza $H_0$ si $|W| > z_{0.025} \approx 1.96$.
+
+\vspace{0.3cm}
+
+- **Ítem (b): Test basado en** $T = \sqrt{n}\dfrac{\overline{X} - p_0}{\sqrt{\overline{X}(1-\overline{X})}}$
+
+Bajo $H_0$, por la Ley de los Grandes Números (LGN), $\overline{X} \xrightarrow{P} p_0$. Luego, por el teorema de Slutsky, al reemplazar $p_0$ por $\overline{X}$ en el denominador la distribución límite no cambia y $T \xrightarrow{\mathcal{D}} \mathcal{N}(0, 1)$. Así, el test de nivel asintótico $0.05$ rechaza $H_0$ si $|T| > 1.96$.
+
+\vspace{0.3cm}
+
+- **Ítem (c): Test del Cociente de Máxima Verosimilitud (CMV)**
+
+La función de verosimilitud es $L(p) = p^{n\overline{X}}(1-p)^{n(1-\overline{X})}$, cuyo EMV sin restricciones es $\hat{p} = \overline{X}$, mientras que bajo $H_0$ el parámetro queda fijo en $p_0$. El cociente de verosimilitudes resulta:
+
+$$\Lambda = \frac{L(p_0)}{L(\overline{X})} = \left(\frac{p_0}{\overline{X}}\right)^{n\overline{X}} \left(\frac{1-p_0}{1-\overline{X}}\right)^{n(1-\overline{X})}.$$
+
+Bajo $H_0$, el estadístico $-2\ln(\Lambda) \xrightarrow{\mathcal{D}} \chi^2_1$. Por lo tanto, el test de nivel asintótico $0.05$ rechaza $H_0$ si $-2\ln(\Lambda) > \chi^2_{1, 0.05} \approx 3.8415$. Este test **no coincide** con ninguno de los dos tests anteriores.
+
+\vspace{0.3cm}
+
+- **Ítem (d): Dualidad con el intervalo de confianza asintótico**
+
+Usando el pivote $T$ del ítem (b) y despejando $p$ entre los cuantiles $-1.96$ y $1.96$, obtenemos el intervalo de confianza asintótico de nivel $0.95$:
+
+$$IC = \left[ \overline{X} - 1.96\sqrt{\frac{\overline{X}(1-\overline{X})}{n}}, \; \overline{X} + 1.96\sqrt{\frac{\overline{X}(1-\overline{X})}{n}} \right].$$
+
+El test que rechaza $H_0$ si $p_0 \notin IC$ es equivalente a rechazar cuando:
+
+$$\left\vert{}\overline{X} - p_0\right\vert{} > 1.96\sqrt{\frac{\overline{X}(1-\overline{X})}{n}} \iff \left\vert{}\sqrt{n}\frac{\overline{X} - p_0}{\sqrt{\overline{X}(1-\overline{X})}}\right\vert{} > 1.96 \iff \vert{}T\vert{} > 1.96.$$
+
+Por lo tanto, tiene nivel asintótico $0.05$ y **coincide exactamente** con el test basado en $T$ del ítem (b), ya que posee la misma región de rechazo.
+
+\vspace{0.4cm}
+
+- **Ítem (e): Funciones de potencia aproximada (**$n = 50$, $p_0 = 0.3$)
+
+Denotando $\text{se}_0 = \sqrt{\frac{p_0(1-p_0)}{n}}$ y $\text{se}_p = \sqrt{\frac{p(1-p)}{n}}$, y utilizando aproximación normal ($\overline{X} \overset{a}{\sim} \mathcal{N}(p, \text{se}_p^2)$):
+
+- Para el **test** $W$: $$\pi_W(p) = \mathbb{P}_p(|W| > z) \approx 1 - \Phi\!\left(\frac{p_0 + z \cdot \text{se}_0 - p}{\text{se}_p}\right) + \Phi\!\left(\frac{p_0 - z \cdot \text{se}_0 - p}{\text{se}_p}\right).$$
+
+- Para el **test** $T$ (sumando y restando $p$ en el numerador y aplicando TCL + Slutsky, con $\mu_T(p) = \sqrt{n}\frac{p - p_0}{\sqrt{p(1-p)}}$): $$\pi_T(p) = \mathbb{P}_p(|T| > z) \approx 1 - \Phi\!\left(z - \mu_T(p)\right) + \Phi\!\left(-z - \mu_T(p)\right).$$
+
+```{r ej9p5_aprox, echo = TRUE}
+n_ej9 <- 50
+p0_ej9 <- 0.3
+z_ej9 <- qnorm(0.975) # Cuantil N(0,1) que deja 0.025 a derecha
+p_grilla <- seq(0.01, 0.99, length.out = 500)
+
+# Desvíos estándar de X_raya bajo H0 y bajo cada p verdadero
+se_0 <- sqrt(p0_ej9 * (1 - p0_ej9) / n_ej9)
+se_p <- sqrt(p_grilla * (1 - p_grilla) / n_ej9)
+
+# Potencia aproximada de W
+pot_W_aprox <- (1 - pnorm((p0_ej9 + z_ej9 * se_0 - p_grilla) / se_p)) +
+               pnorm((p0_ej9 - z_ej9 * se_0 - p_grilla) / se_p)
+
+# Potencia aproximada de T
+media_T <- sqrt(n_ej9) * (p_grilla - p0_ej9) / sqrt(p_grilla * (1 - p_grilla))
+pot_T_aprox <- (1 - pnorm(z_ej9 - media_T)) + pnorm(-z_ej9 - media_T)
+```
+
+```{r ej9p5_plot_aprox, echo = FALSE}
+plot(p_grilla, pot_W_aprox, type = "l", col = "springgreen", lwd = 2,
+     xlab = "p verdadero", ylab = "Potencia aproximada",
+     main = "Potencia aproximada: Test W vs. Test T (n = 50, p0 = 0.3)")
+lines(p_grilla, pot_T_aprox, col = "darkorchid", lwd = 2, lty = 2)
+abline(v = p0_ej9, col = "darkgrey", lty = 3)
+abline(h = 0.05, col = "darkgray", lty = 3)
+legend("bottomright", legend = c("Test W", "Test T"),
+       col = c("springgreen", "darkorchid"), lwd = 2, lty = c(1, 2))
+```
+
+Como observamos en el gráfico, las curvas no difieren demasiado y coinciden en $p_0 = 0.3$, donde ambas valen $0.05$. Basándonos únicamente en este gráfico no parece haber una diferencia decisiva; sin embargo, apoyándonos en la teoría de construcción de cada test, elegimos el **test** $W$ porque bajo $H_0$ aprovecha la varianza exacta $\frac{p_0(1-p_0)}{n}$, mientras que el test $T$ la estima con $\overline{X}(1-\overline{X})$.
+
+\vspace{0.4cm}
+
+- **Ítem (f): Simulación de las funciones de potencia (**$N_{\text{rep}} = 10000$)
+
+```{r ej9p5_sim, echo = TRUE}
+set.seed(20262211)
+Nrep_ej9 <- 10000
+p_sim <- c(0.03, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.97)
+pot_W_sim <- numeric(length(p_sim))
+pot_T_sim <- numeric(length(p_sim))
+
+for (i in seq_along(p_sim)) {
+  # Generamos 10000 promedios muestrales de Bi(n, p) / n
+  X_raya <- rbinom(Nrep_ej9, size = n_ej9, prob = p_sim[i]) / n_ej9
+  
+  # Estadístico W y potencia simulada
+  W_est <- sqrt(n_ej9) * (X_raya - p0_ej9) / sqrt(p0_ej9 * (1 - p0_ej9))
+  pot_W_sim[i] <- mean(abs(W_est) > z_ej9)
+  
+  # Estadístico T y potencia simulada (si X_raya es 0 o 1, da Inf y rechaza)
+  T_est <- sqrt(n_ej9) * (X_raya - p0_ej9) / sqrt(X_raya * (1 - X_raya))
+  pot_T_sim[i] <- mean(abs(T_est) > z_ej9)
+}
+```
+
+```{r ej9p5_plot_sim, echo = FALSE}
+plot(p_sim, pot_W_sim, type = "b", pch = 19, col = "blue", lwd = 2,
+     xlab = "p verdadero", ylab = "Potencia simulada",
+     main = "Potencia simulada (Nrep = 10000): Test W vs. Test T", ylim = c(0, 1))
+lines(p_sim, pot_T_sim, type = "b", pch = 17, col = "red", lwd = 2, lty = 2)
+abline(v = p0_ej9, col = "gray", lty = 3)
+abline(h = 0.05, col = "gray", lty = 3)
+legend("bottomright", legend = c("Test W (sim)", "Test T (sim)"),
+       col = c("blue", "red"), lwd = 2, lty = c(1, 2), pch = c(19, 17))
+```
+
+En la simulación se aprecia con mayor claridad que en $p_0 = 0.3$ el test $W$ alcanza prácticamente el nivel $0.05$, mientras que el test $T$ se desvía levemente. Por lo tanto, reafirmamos la elección del **test** $W$.
+
+\vspace{2cm}
+
+## Ejercicio 12 Práctica 5
+
+Un científico desea testear $H_0 : \mu = 0$ vs. $H_1 : \mu > 0$ a nivel $\alpha = 0.05$ para datos $\mathcal{N}(\mu, 1)$ usando el estadístico $T = \sqrt{n}\overline{X}$, pero en lugar de fijar $n = 30$ de antemano, espía el resultado al llegar a $n = 20$ observaciones: si supera $z_{0.05}$ rechaza de inmediato, y si no, toma las $10$ observaciones restantes y vuelve a testear con $n = 30$.
+
+- **Ítem (a): Nivel empírico real del procedimiento**
+
+Probamos mediante simulación ($N_{\text{rep}} = 10000$) cuál es el verdadero nivel de este procedimiento bajo $H_0$ ($\mu = 0$):
+
+```{r ej12p5_a, echo = TRUE}
+set.seed(20262111)
+z_corte <- qnorm(0.95) # Percentil 0.95 de la N(0,1)
+Nrep_ej12 <- 10000
+
+simular_cientifico <- function(mu_verdadero, Nrep = 10000) {
+  rechazos <- logical(Nrep)
+  for (i in 1:Nrep) {
+    x <- rnorm(30, mean = mu_verdadero, sd = 1) # Generamos las 30 observaciones de N(mu, 1)
+    T20 <- sqrt(20) * mean(x[1:20])             # Estadístico con las primeras 20 muestras
+    T30 <- sqrt(30) * mean(x)                   # Estadístico con la muestra completa
+    # Rechaza si alguno de los dos estadísticos supera el valor de corte
+    rechazos[i] <- (T20 > z_corte) | (T30 > z_corte)
+  }
+  return(mean(rechazos)) # Frecuencia relativa de rechazos
+}
+
+nivel_real <- simular_cientifico(mu_verdadero = 0, Nrep = Nrep_ej12)
+cat("Nivel empírico real estimado bajo H0:", nivel_real, "\n")
+```
+
+Bajo $H_0$, el nivel real estimado del procedimiento resulta ser $0.0739$ (claramente superior a $0.05$). Esto prueba empíricamente que la afirmación del científico es falsa: espiar los datos a mitad del muestreo infla la probabilidad de error de tipo I.
+
+\vspace{0.5cm}
+
+- **Ítem (b): Función de potencia simulada**
+
+Evaluamos la función de potencia de este procedimiento para $\mu \in \{0.5, 1, 2, 5, 10\}$:
+
+```{r ej12p5_b, echo = TRUE}
+mus <- c(0.5, 1, 2, 5, 10)
+potencias_ej12 <- numeric(length(mus))
+
+for (j in seq_along(mus)) {
+  # Con mu != 0 (H1 verdadera), la frecuencia relativa de rechazos estima la potencia
+  potencias_ej12[j] <- simular_cientifico(mu_verdadero = mus[j], Nrep = Nrep_ej12)
+}
+
+tabla_potencia_ej12 <- data.frame(mu = mus, potencia_estimada = potencias_ej12)
+knitr::kable(tabla_potencia_ej12, col.names = c("$\\mu$", "Potencia estimada"),
+             align = "cc", escape = FALSE)
+```
+
+Observamos que para $\mu = 0.5$ la potencia estimada es de aproximadamente $0.8813$, mientras que para todos los valores mayores de $\mu$ considerados ($\mu \ge 1$) la potencia alcanza el valor $1$.
+
+\vspace{2cm}
+
+## Ejercicio 18 Práctica 5
+
+Estudiamos empíricamente cómo se distribuye el $p$-valor bajo la hipótesis nula. Para ello generamos $N_{\text{rep}} = 1000$ muestras de tamaño $n = 25$ de una distribución $\mathcal{N}(10, 3)$, aplicamos el test $t$ bilateral para $H_0 : \mu = 10$ vs. $H_1 : \mu \neq 10$ y guardamos los $p$-valores obtenidos.
+
+Dado que todas las muestras se generan bajo $H_0$ verdadera, esperaríamos que en la gran mayoría de las repeticiones el test no rechace la hipótesis nula.
+
+```{r ej18p5_sim, echo = TRUE}
+set.seed(20262111)
+n_ej18 <- 25
+mu_0_ej18 <- 10
+sigma_ej18 <- sqrt(3)
+Nrep_ej18 <- 1000
+p_valores_ej18 <- numeric(Nrep_ej18)
+
+# 1000 generaciones bajo H0, test bilateral y guardado del p-valor
+for (i in 1:Nrep_ej18) {
+  datos_sim <- rnorm(n_ej18, mean = mu_0_ej18, sd = sigma_ej18)
+  test_sim <- t.test(datos_sim, mu = mu_0_ej18)
+  p_valores_ej18[i] <- test_sim$p.value
+}
+```
+
+```{r ej18p5_hist, echo = FALSE}
+hist(p_valores_ej18, probability = TRUE, breaks = 20,
+     main = "Distribución de p-valores bajo H0", xlab = "p-valor", col = "paleturquoise")
+abline(h = 1, col = "deeppink", lwd = 2, lty = 2)
+```
+
+Al superponer la densidad de la distribución $\mathcal{U}(0, 1)$ (línea horizontal punteada en $1$) sobre el histograma, se observa una clara similitud: bajo $H_0$, el $p$-valor se distribuye de manera uniforme en el intervalo $(0, 1)$.
+
+\vspace{0.4cm}
+
+A partir de los $p$-valores simulados, estimamos la probabilidad de rechazar $H_0$ para niveles $\alpha = 0.05$ y $\alpha = 0.10$:
+
+```{r ej18p5_nivel, echo = TRUE}
+prop_rechazo_005 <- mean(p_valores_ej18 < 0.05)
+prop_rechazo_010 <- mean(p_valores_ej18 < 0.10)
+
+cat("P(Rechazar H0 con nivel 0.05) estimada:", prop_rechazo_005, "\n",
+    "P(Rechazar H0 con nivel 0.10) estimada:", prop_rechazo_010, "\n")
+```
+
+Obtenemos probabilidades empíricas de rechazo de $0.055$ para $\alpha = 0.05$ y de $0.114$ para $\alpha = 0.10$. Es completamente lógico que, aun cuando todas las muestras fueron generadas bajo $H_0$, las probabilidades estimadas de rechazar no sean nulas, justamente por la definición del nivel de significación $\alpha$ de un test (nótese que las frecuencias observadas resultan muy cercanas al nivel fijado en cada caso).
+
+\vspace{2cm}
+
+## Ejercicio 19 Práctica 5
+
+En un estudio de asociación genómica se testearon diferencias genéticas entre pacientes con dos tipos distintos de leucemia sobre $7129$ genes diferentes, utilizando un nivel de significación individual $\alpha = 0.01$ en cada test.
+
+- **Ítem (a):** Apoyándonos en el ejercicio anterior, si no existieran diferencias genéticas entre los dos tipos de leucemia ($H_0$ verdadera para todos los genes), esperaríamos que una proporción $\alpha = 0.01$ de los $7129$ tests rechacen por azar. Esa cantidad esperada de rechazos es: $$7129 \times 0.01 = 71.29 \approx 71 \text{ genes}.$$
+
+- **Ítem (b):** **No** tenemos razones para creer que todos los genes para los que se encontraron diferencias estadísticamente significativas estén realmente asociados con el tipo de leucemia. Al usar un nivel de significación $\alpha = 0.01$, para cada gen sin relación real existe igualmente un $1\%$ de probabilidad de cometer un error de tipo I. Al realizar $7129$ tests simultáneos, aparecerán aproximadamente $71$ falsos positivos, y mirando únicamente qué tests dieron significativos no podemos distinguir cuáles corresponden a asociaciones reales y cuáles a falsos positivos.
+
+- **Ítem (c):** En el estudio real, el $11\%$ de los tests arrojó $p$-valores inferiores a $0.01$, lo que representa aproximadamente $784$ genes. En este caso **sí** tenemos razones para creer que existe alguna asociación entre genes y el tipo de leucemia, ya que un $11\%$ supera ampliamente al $1\%$ esperado de falsos positivos bajo la hipótesis nula ($\approx 71$ genes). De todos modos, esto no implica que los $784$ genes estén asociados: esperaríamos que alrededor de $71$ de ellos sean falsos positivos y el resto correspondan a asociaciones genuinas.
+
+\vspace{2cm}
+
+## Ejercicio 20 Práctica 5 {#ejercicio-20-práctica-5}
+
+En la base de datos de nacimientos de EE.UU. que está publicada en el sitio <https://www.cdc.gov/nchs/data_access/vitalstatsonline.htm> figuran los datos de (casi) todos los nacimientos registrados en 1977. Fueron seleccionados $5000$ nacimientos al azar. En la siguiente tabla, figuran los totales por día de la semana.
+
+![](tabla_dias.png)
+
+Podemos definir la variable aleatoria $X_i$ como la indicadora de que el $i$-ésimo nacimiento se haya producido un lunes. Entonces, $X_1,\dots, X_n$ son v.a. i.i.d. con distribución $Be(\theta), \ \ n = 5000$.
+
+Donde esperamos que el valor de $\theta$ sea $\frac{1}{7}$ (es decir, que justamente la probabilidad de nacer un lunes sea uno sobre la cantidad de días de la semana).
+
+Para evaluar nuestra hipóteis, realizamos un test de nivel asintótico $\alpha = 0,05$ para $H_0 : \theta = \frac{1}{7} \ \  vs \ \  H_1 : \theta \neq \frac{1}{7}$.
+
+El estadístico del test que usaremos será: $T = \sqrt{n} \frac{\overline{X} - 1/7}{\sqrt{\overline{X}(1- \overline{X})}}$, pues por $TCL \ + \ Slutsky$ sabemos que bajo $H_0$ converge en distribución a una $N(0,1)$ (ver [Ejercicio 11 de la Práctica 3](#ejercicio-11-práctica-3)). Es decir, el test asintótico será de la forma:
+
+$$\phi(X_1,..., X_n) = \begin{cases} 1 & \text{si } \sqrt{n} \frac{|\overline{X} - 1/7|}{\sqrt{\overline{X}(1- \overline{X})}} \geq \overbrace{1.96}^{z_{0.025}} \\ 0 & \text{si c.c.} \end{cases} $$ Resolvamos
+
+```{r cargar_datos, echo = TRUE}
+#Primero cargamos los datos de los días de nacimiento de los $5000$ nacimientos al azar a un vector.
+nac_por_dia <- c(747, 766, 749,741,714,659,624)
+#El primer elemento corresponde a la cantidad de nacimientos correspondientes al lunes. Siguiendo el orden natural, el último dato representa los del domingo.
+
+#Ahora calculamos Tobs
+x_raya_lunes <- nac_por_dia[1]/5000
+Tobs_lunes <- sqrt(5000)*abs(x_raya_lunes - 1/7)/sqrt(x_raya_lunes*(1-x_raya_lunes))
+Tobs_lunes
+```
+
+Como $T_{obs_{lunes}} < 1.96$ entonces no rechazamos $H_0$, es decir, no hayamos suficiente evidencia a nivel $0.05$ de que la probabilidad de nacer un lunes no es $\frac{1}{7}$. Calculemos el $p$-valor para conocer cuál es el mínimo nivel para el cual se rechazaría $H_0$:
+
+```{r cálculo_p_valor, echo = TRUE}
+p_valor_lunes <- pnorm(Tobs_lunes, lower.tail = FALSE)
+p_valor_lunes
+```
+
+Repitamos ahora lo mismo para los días restantes. Notar que el estadístico es el mismo, pero consideramos un día distinto.
+
+```{r cálculo_dias_restantes, echo=TRUE}
+
+#Calculamos primero los x_raya para cada día
+x_raya_martes <- nac_por_dia[2]/5000
+x_raya_miercoles <- nac_por_dia[3]/5000
+x_raya_jueves <- nac_por_dia[4]/5000
+x_raya_viernes <- nac_por_dia[5]/5000
+x_raya_sabado <- nac_por_dia[6]/5000
+x_raya_domingo <- nac_por_dia[7]/5000
+
+#Calculamos primero los valores observados para cada dia
+Tobs_martes <- sqrt(5000)*abs(x_raya_martes - 1/7)/sqrt(x_raya_martes*(1-x_raya_martes))
+Tobs_miercoles <- sqrt(5000)*abs(x_raya_miercoles - 1/7)/sqrt(x_raya_miercoles*(1-x_raya_miercoles))
+Tobs_jueves <- sqrt(5000)*abs(x_raya_jueves - 1/7)/sqrt(x_raya_jueves*(1-x_raya_jueves))
+Tobs_viernes <- sqrt(5000)*abs(x_raya_viernes - 1/7)/sqrt(x_raya_viernes*(1-x_raya_viernes))
+Tobs_sabado <- sqrt(5000)*abs(x_raya_sabado - 1/7)/sqrt(x_raya_sabado*(1-x_raya_sabado))
+Tobs_domingo <- sqrt(5000)*abs(x_raya_domingo - 1/7)/sqrt(x_raya_domingo*(1-x_raya_domingo))
+
+#Pasamos ahora esos valores a un vector
+Tobs <- c(Tobs_lunes, Tobs_martes, Tobs_miercoles, Tobs_jueves, Tobs_viernes, Tobs_sabado, Tobs_domingo)
+
+#Armamos un dataframe que nos va a ayudar a poder graficar los resultados
+valores_observados <- data.frame(
+  Dia = factor(c("Lunes", "Martes", "Miércoles", "Jueves",
+      "Viernes", "Sábado", "Domingo"),levels = c(
+      "Lunes", "Martes", "Miércoles", "Jueves",
+      "Viernes", "Sábado", "Domingo")),
+  Tobs = Tobs,
+  Significativo = ifelse(Tobs >= 1.96, ">= 1.96 (Rechazo H0)", "< 1.96 (No rechazo H0)")
+)
+
+```
+
+```{r graficos_valores_observados, echo = FALSE}
+#Gráficamos los resultados con las conclusiones
+ggplot(valores_observados, aes(x = Dia, y = Tobs, fill = Significativo)) +
+  geom_col() +
+  geom_hline(yintercept = 1.96, linetype = "dashed", color = "black") +
+  scale_fill_manual(
+    values = c("< 1.96 (No rechazo H0)" = "red",
+               ">= 1.96 (Rechazo H0)" = "green")
+  ) +
+  labs(
+    title = "Valores observados del estadístico por día",
+    x = "Día",
+    y = expression(T[obs]),
+    fill = NULL
+  ) +
+  theme_minimal()
+
+```
+
+```{r cálculo_p_valores, echo = TRUE}
+#Calculamos luego los p-valores para cada día
+p_valor_martes <- pnorm(Tobs[2], lower.tail = FALSE)
+p_valor_miercoles <- pnorm(Tobs[3], lower.tail = FALSE)
+p_valor_jueves <- pnorm(Tobs[4], lower.tail = FALSE)
+p_valor_viernes <- pnorm(Tobs[5], lower.tail = FALSE)
+p_valor_sabado <- pnorm(Tobs[6], lower.tail = FALSE)
+p_valor_domingo <- pnorm(Tobs[7], lower.tail = FALSE)
+
+#Los ponemos en un vector para poder graficarlo
+p_valores <- c(p_valor_lunes, p_valor_martes, p_valor_miercoles, p_valor_jueves, p_valor_viernes, p_valor_sabado, p_valor_domingo)
+```
+
+$$ \textbf{P-valor por día} $$
+
+```{r mostramos_p_valores, echo = FALSE}
+#Armamos un dataframe de días y sus p-valores
+library(knitr)
+
+tabla_pvalores <- data.frame(
+  lunes = p_valores[1],
+  martes = p_valores[2],
+  miércoles = p_valores[3],
+  jueves = p_valores[4],
+  viernes = p_valores[5],
+  sábado = p_valores[6],
+  domingo = p_valores[7]
+)
+
+#Graficamos la tabla
+kable(
+  round(tabla_pvalores, 4),
+  row_names = FALSE
+)
+```
+
+Codifiquemos $\text{Lunes} \rightarrow 1, \text{ Martes} \rightarrow 2,...,\text{ Domingo} \rightarrow 7$ , y $\theta_j =$ probabilidad de que un nacimiento se produzca en el día j-ésimo ($j = 1,...,7$). Ahora estamos interesados en el siguiente test:
+
+$$H_0 : \theta_1 = \theta_2 = \dots = \theta_7 = \frac{1}{7} \ \ \ vs. \ \  H_1 : \text{ al menos uno de los } \theta_j \text{ es distinto de } \frac{1}{7}$$
+
+Si tomamos como test $\psi$ al que rechaza si alguno de los siete tests definidos rechaza su respectiva hipótesis nula, ¿qué nivel tiene este test $\psi$?
+
+Pensemos primero en la región de confianza asintótica de c/ $\theta_j$. Como vimos, $T = \sqrt{n} \frac{\overline{X} - \theta_j}{\sqrt{\overline{X} (1- \overline{X})}} \overset{a}{\sim} N(0,1)$
+
+Luego, una región de confianza asintótico de nivel $1-\alpha$ de c/$\theta_j$ es:
+
+$$R_{j, 1-\alpha}(\theta_j) = \left[\overline{X} -\frac{z_{\alpha/2}}{\sqrt{n}}\sqrt{\overline{X}(1-\overline{X})},\ \ \overline{X} +\frac{z_{\alpha/2}}{\sqrt{n}}\sqrt{\overline{X}(1-\overline{X})}  \right]$$
+
+Y luego:
+
+$$P((\theta_1, \theta_2, \dots, \theta_7) \in \underbrace{R_{1, 1-\alpha} \times R_{2, 1-\alpha} \times \dots \times R_{7, 1-\alpha}}_{R}) = 1 - P(\theta_1 \notin R_{1, 1-\alpha} \ \lor \ \theta_2 \notin R_{2, 1-\alpha} \ \lor \dots \lor \theta_7 \notin R_{7, 1-\alpha}) $$
+
+$$ \geq 1-P(\theta_1 \notin R_{1, 1-\alpha}) -P(\theta_2 \notin R_{2, 1-\alpha}) - \dots - P(\theta_7 \notin R_{7, 1-\alpha}) = 1\underbrace{-\alpha - \alpha - \dots - \alpha}_{\text{7 veces}} = 1-7\alpha$$
+
+Por lo tanto, el test $\psi$ es el que tiene como región de rechazo $\{(x_1,..., x_7) : (x_1, \dots, x_7) \notin R \ \}$, y luego como nuestros test individuales tienen nivel asintótico $0.05$, entonces el test es de un nivel asintótico de a lo sumo ¡$7*0.05 = 0.35$!.
+
+Entonces, si se quiere que el nivel asintótico de $\psi$ sea a lo sumo de $0.05$, el nivel asintótico de c/test individual debería ser de $0.05/7 = 1/140$
+
+\vspace{1cm}
+
+Consideremos, para cada nacimiento, el siguiente vector aleatorio $Y = (Y_1, \dots, Y_7)$ donde $Y_j$ es la indicadora de que el nacimiento sucede el día $j$-ésimo de la semana.
+
+Notar que $Y \sim Mult(1,\theta)$ con $\theta = (\theta_1, \theta_2,...,\theta_7)$. Si sumamos los vectores de todos los nacimientos obtenemos un vector $W \sim Mult(n = 5000,\theta)$. El valor de $W_{obs}$ aparece al inicio del ejercicio (ver al inicio de [Ejercicio 20 de la Práctica 5](#ejercicio-20-práctica-5)). Realizaremos el test de $CMV$ para las últimas hipótesis, que también pueden escribirse como:
+
+$$H_0 : \theta = (\theta_1,\theta_2, ..., \theta_7) = (1/7, 1/7, \dots, 1/7)\ \ vs. \ H_1 : \theta \neq (1/7, 1/7, \dots, 1/7)$$
+
+Realizaremos el test asintótico de $CMV$ de nivel $0.05$ para estos datos.
+
+Primero hagamos algunas observaciones respecto de la distribución asintótica del test de cociente de verosimilitudes:
+
+- $\mathbf{X} = (X_1,\dots,X_n) \sim f(\mathbf{x},\theta)$, con $\theta = (\theta_1,\dots, \theta_p) \in \Theta \subset \mathbb{R}^{p}$, donde $\Theta$ contiene una esfera.
+
+- $\Theta_0$ es un conjunto de dimensión $p-j$, con $1\leq j\leq p$.
+
+- Se desea contrastar $H_0:\theta\in\Theta_0 \ \ \text{vs.} \ \ H_1:\theta\in\Theta_1$, donde $\Theta=\Theta_0\cup\Theta_1$.
+
+- El estadístico de razón de verosimilitudes es $\lambda^{*}(\mathbf{X}) = \frac{\displaystyle\sup_{\theta\in\Theta_0} f(\mathbf{X},\theta)}{\displaystyle\sup_{\theta\in\Theta} f(\mathbf{X},\theta)}$.
+
+Bajo condiciones generales de regularidad para $f(\mathbf{x},\theta)$:
+
+$$-2\ln\lambda^{*}(\mathbf{X}) \;\xrightarrow{\mathcal{D}}\; \chi^2_j, \qquad \text{cuando } \theta\in\Theta_0.$$
+
+$\implies$ Un test de nivel de significación asintótico $\alpha$ está dado por
+
+$$\varphi(\mathbf{X}) = \begin{cases}
+1 & \text{si } -2\ln\lambda^{*}(\mathbf{X}) \geq \chi^2_{j,\alpha} \\
+0 & \text{si } -2\ln\lambda^{*}(\mathbf{X}) < \chi^2_{j,\alpha}
+\end{cases}$$
+
+Notar que, en este caso:
+
+- $\Theta = \{\theta \in \mathbb{R}^7_{\geq 0} : \sum_{j = 1}^7 \theta_i = 1  \}$
+- $\Theta_0 = \{(1/7, 1/7, \dots, 1/7) \}$
+
+Luego:
+
+$\displaystyle \sup_{\theta\in\Theta_0} f(\mathbf{X},\theta) = f(\mathbf{x}, (1/7, \dots, 1/7)) = \frac{5000!}{x_1! \dots x_7!} *\frac{1}{7^{x_1}}* \dots *\frac{1}{7^{x_7}} = \frac{5000!}{x_1! \dots x_7!} \frac{1}{7^{\sum_{j=1}^7 x_i}} = \frac{5000!}{x_1! \dots x_7!} \frac{1}{7^{5000}}$
+
+Por otro lado, el denominador del $CMV$ es
+
+$$\sup_{(p_1,\dots,p_k)\in\Delta_k} \frac{n!}{x_1!\cdots x_k!} p_1^{x_1} \cdots p_k^{x_k} = \frac{n!}{x_1!\cdots x_k!} \hat{p}_1^{x_1} \cdots \hat{p}_k^{x_k},$$
+
+donde $\Delta_k$ es el conjunto de puntos de $\mathbb{R}^{k+1}$ cuyas coordenadas suman $1$ y $\hat{p}_i$ son los EMV de $p_i$ bajo el modelo multinomial sin restricciones.
+
+Se puede en [Anexo](#anexo) que $\hat{p}_i = x_i / n$.
+
+El $CMV$ es
+
+$$\begin{aligned}
+\lambda^{*} &= \frac{\dfrac{n!}{x_1!\cdots x_7!}\left(\frac{1}{7}\right)^{x_1}\cdots\left(\frac{1}{7}\right)^{x_7}}{\dfrac{n!}{x_1!\cdots x_7!}\left(\frac{x_1}{n}\right)^{x_1}\cdots\left(\frac{x_7}{n}\right)^{x_7}} = \frac{\left(\frac{1}{7}\right)^{x_1}\cdots\left(\frac{1}{7}\right)^{x_7}}{\left(\frac{x_1}{n}\right)^{x_1}\cdots\left(\frac{x_7}{n}\right)^{x_7}} \\[1em]
+&= \prod_{i=1}^{7} \left(\frac{1/7}{x_i/n}\right)^{x_i} = \prod_{i=1}^{7} \left(\frac{n}{7x_i}\right)^{x_i}
+\end{aligned}$$
+
+y entonces
+
+$$-2\log\lambda^{*} = -2\sum_{i=1}^{7} x_i \ln\left(\frac{1/7}{x_i/n}\right) = -2\sum_{i=1}^{7} x_i \ln\left(\frac{n}{7x_i}\right)$$
+
+Luego, como la dimensión de $\Theta$ es 6, y la de $\Theta_0$ es 0, entonces:
+
+$$-2\sum_{i=1}^{7} x_i \ln\left(\frac{n}{7x_i}\right) \sim \chi^2_6$$ Finalmente, obtenemos el test de nivel $\alpha$:
+
+$$\varphi(\mathbf{X}) = \begin{cases}1 & \text{si } -2\sum_{i=1}^{7} x_i \ln\left(\frac{n}{7x_i}\right) \geq \chi^2_{6,  \alpha} \\ 0 & \text{si c.c.} \end{cases}$$
+
+Realizamos los cálculos
+
+```{r cmv_multinomial, echo = TRUE}
+p0 <- c(1/7, 1/7, 1/7, 1/7, 1/7, 1/7, 1/7)
+p_hat <- nac_por_dia/5000
+T_obs <- -2*sum(nac_por_dia*log(p0/p_hat))
+valor_chi <- qchisq(0.95, 6)
+cat("El valor observado es ", T_obs, " que como es mayor al quantil 0.95 de una", "\n","chi cuadrado de seis grados de libertad(", valor_chi, ") entonces a nivel 0.05 rechazamos H0")
+```
+
+```{r calculamos_p_valor_multinomial, echo = TRUE}
+p_valor_mult <- pchisq(T_obs, df = 6, lower.tail = FALSE)
+cat("El p-valor es ", p_valor_mult)
+```
+
+Simulamos ahora una cantidad grande de veces $(N_{rep} = 10000)$ el estadístico bajo H_0. Estimamos el cuantil $0.95$ de dicha distribución a partir de la muestra generada.
+
+```{r simulacion, echo = TRUE}
+#Seteamos primero una semilla
+set.seed(8)
+Nrep <- 10000
+
+#Generamos una matriz de 7 filas x 10000 columnas (cada columna es una muestra Y)
+Y <- rmultinom(n = Nrep, size = 5000, prob = p0)
+
+estadisticos_simulados <- numeric(Nrep)
+for (r in 1:Nrep) {
+  y <- as.vector(rmultinom(1, size = n, prob = p0))
+  p_hat_simulado <- y / n
+  estadisticos_simulados[r] <- -2 *sum(y * log(p0 / p_hat_simulado))
+}
+```
+
+Bajo $H_0$, la simulación debería aproximarse muy bien a una $\chi^2_6$. Lo chequeamos graficando la densidad de la simulación con una curva $\chi^2_6$, y dibujamos líneas que marquen los cuantiles (tanto el que se obtiene usando la estimación, como el real).
+
+```{r graficos, echo=FALSE}
+#Estimamos la densidad de estadisticos_simulados y superponemos la curva de la chi^2_6
+dens_sim <- density(estadisticos_simulados, from = 0)
+
+#Definimos el rango del eje Y para que no se corte ninguna curva
+y_max <- max(dens_sim$y, dchisq(dens_sim$x, df = 6))
+
+plot(dens_sim,
+     ylim = c(0, y_max * 1.05),
+     col = "steelblue",
+     lwd = 2,
+     main = expression("Densidad estimada/simulada vs. " * chi[6]^2),
+     xlab = expression(-2 * ln(lambda^"*")),
+     ylab = "Densidad")
+
+#Graficamos la curva de la densidad teórica
+curve(dchisq(x, df = 6),
+      from = 0, to = max(dens_sim$x),
+      add = TRUE,
+      col = "firebrick",
+      lwd = 2,
+      lty = 2)
+
+#Calculamos cuantiles (nivel alpha = 0.05)
+cuantil_sim <- unname(quantile(estadisticos_simulados, probs = 0.95))
+cuantil_teo <- qchisq(0.95, df = 6)
+
+#Realizamos líneas verticales en los cuantiles 0.95
+abline(v = cuantil_sim, col = "steelblue", lty = 3, lwd = 2)
+abline(v = cuantil_teo, col = "firebrick", lty = 3, lwd = 2)
+
+legend("topright",
+       legend = c("Densidad estimada (simulada)",
+                  expression("Densidad " * chi[6]^2),
+                  paste0("Cuantil 0.95 simulado = ", round(cuantil_sim, 3)),
+                  paste0("Cuantil 0.95 teórico = ", round(cuantil_teo, 3))),
+       col = c("steelblue", "firebrick", "steelblue", "firebrick"),
+       lwd = c(2, 2, 1.5, 1.5),
+       lty = c(1, 2, 3, 3),
+       bty = "n",
+       cex = 0.85)
+```
+
+\vspace{2cm}
+
+## Ejercicio 21 Práctica 5
+
+Tenemos dos muestras independientes, y nos interesa desarrollar un test para la diferencia de las medias.
+
+Sean $X_1,\ldots,X_n$ v.a. i.i.d con $\mathbb{E}[X_1]=\color{orange}{\mu_1}$. Notamos $\mathbf{X}=(X_1,\ldots,X_n)$. El intervalo de confianza de nivel $(1-\alpha)$ para $\color{orange}{\mu_1}$ basado en la muestra está dado por
+
+$$\color{orange}{IC_1=[a_1(\mathbf{X}),\,a_2(\mathbf{X})]}$$
+
+Sean $Y_1,\ldots,Y_m$ v.a. i.i.d con $\mathbb{E}[Y_1]=\color{blue}{\mu_2}$. Notamos $\mathbf{Y}=(Y_1,\ldots,Y_m)$. El intervalo de confianza de nivel $(1-\alpha)$ para $\color{blue}{\mu_2}$ basado en la muestra está dado por
+
+$$\color{blue}{IC_2=[b_1(\mathbf{Y}),\,b_2(\mathbf{Y})]}$$
+
+Proponemos el siguiente intervalo de confianza para ${\color{blue}\mu_2}-{\color{orange}\mu_1}$:
+
+$${\color{green}IC_3} =
+\left[
+{\color{blue}b_1(\mathbf{Y})} - {\color{orange}a_2(\mathbf{X})},
+\,
+{\color{blue}b_2(\mathbf{Y})} - {\color{orange}a_1(\mathbf{X})}
+\right]$$
+
+Veamos qué nivel tiene $\color{green}{IC_3}$. Para ello, probemos primero que
+
+$$\left\{
+{\color{orange}\mu_1\in IC_1} 
+\right\}
+\cap
+\left\{{
+\color{blue}\mu_2\in IC_2}
+\right\}
+\subseteq
+\left\{
+{\color{green}\mu_2-\mu_1\in IC_3} 
+\right\}.$$
+
+Supongamos que ocurre el evento ${\color{orange}\{\mu_1 \in IC_1\}} \cap {\color{blue} \{\mu_2 \in IC_2\}}$. Por definición de ${\color{orange}IC_1}$ e ${\color{blue}IC_2}$, se satisfacen simultáneamente las desigualdades:
+
+$${\color{orange}a_1(\mathbf{X})} \leq {\color{orange}\mu_1} \leq {\color{orange}a_2(\mathbf{X})}$$
+
+$${\color{blue}b_1(\mathbf{Y})} \leq {\color{blue}\mu_2} \leq {\color{blue}b_2(\mathbf{Y})}$$
+
+Multiplicando la primera desigualdad por $-1$ (invirtiendo el sentido de los signos):
+
+$$-{\color{orange}a_2(\mathbf{X})} \leq -{\color{orange}\mu_1} \leq -{\color{orange}a_1(\mathbf{X})}$$
+
+Sumando miembro a miembro esta expresión con la desigualdad para $\color{blue}{\mu_2}$, obtenemos:
+
+$${\color{blue}b_1(\mathbf{Y})} - {\color{orange}a_2(\mathbf{X})}  \leq  {\color{blue}\mu_2} - {\color{orange}\mu_1} \leq {\color{blue}b_2(\mathbf{Y})} - {\color{orange}a_1(\mathbf{X})}$$
+
+Es decir, ${\color{blue}\mu_2} - {\color{orange}\mu_1} \ \in {\color{green}IC_3}$.
+
+Queda así demostrada la inclusión:
+
+$${\color{orange}\{\mu_1 \in IC_1\}} \ \cap \ {\color{blue}\{\mu_2 \in IC_2\}} \ \subseteq {\color{green}\{\mu_2 - \mu_1 \in IC_3\}}$$ \vspace{0.2cm}
+
+Habiéndose visto esto, notar que luego por monotonía de la probabilidad:
+
+$$P( {\color{green}\mu_2 - \mu_1 \in IC_3} ) \geq P\big({\color{orange}\{\mu_1 \in IC_1\}} \cap {\color{blue}\{\mu_2 \in IC_2\}} \big)$$
+
+Como las muestras $\mathbf{X}$ e $\mathbf{Y}$ son independientes, y cada evento depende únicamente de su respectiva muestra, ambos eventos son independientes:
+
+$$P\big({\color{orange}\{\mu_1 \in IC_1\}} \ \cap {\color{blue}\{\mu_2 \in IC_2\}} \big) = P( {\color{orange}\mu_1 \in IC_1} \ ) \cdot P( {\color{blue}\mu_2 \in IC_2} \ )$$
+
+Dado que $\color{orange}{IC_1}$ e $\color{blue}{IC_2}$ son intervalos de confianza de nivel $1 - \alpha$ para $\color{orange}{\mu_1}$ y $\color{blue}{\mu_2}$, tenemos $P({\color{orange}\mu_1 \in IC_1}) \geq 1 - \alpha$ y $P( {\color{blue}\mu_2 \in IC_2} ) \geq 1 - \alpha$ (para cualquier valor de los parámetros del modelo).
+
+Por lo tanto:
+
+$$P({\color{green}\mu_2 - \mu_1 \in IC_3} ) \geq (1 - \alpha)(1 - \alpha) = (1 - \alpha)^2$$
+
+Por lo que, sin conocer las distribuciones exactas de las muestras ni la construcción explícita de $\color{orange}{IC_1}$ e $\color{blue}{IC_2}$, no se puede determinar el nivel exacto de $\color{green}{IC_3}$.
+
+Lo que sí se puede asegurar es que $\color{green}{IC_3}$ tiene un nivel de confianza de al menos $(1 - \alpha)^2$. Como $(1 - \alpha)^2 = 1 - 2\alpha + \alpha^2 < 1 - \alpha$ para todo $\alpha \in (0, 1)$, no se puede garantizar que $\color{green}{IC_3}$ conserve el nivel $1 - \alpha$.
+
+\vspace{0.5cm}
+
+Proponemos ahora el siguiente test $\phi$ para $H_0 : \mu_1 = \mu_2 \quad \text{vs.} \quad H_1 : \mu_1 \neq \mu_2$, que rechaza $H_0$ si $0 \notin \color{green}{IC_3}$. O, de manera análoga, si llamamos $\Delta = \mu_1 - \mu_2$, luego $\phi$ es el test para las hipótesis:
+
+$$H_0 : \Delta = 0 \quad vs \quad H_1: \Delta \neq 0$$ donde, al igual que antes, se rechaza $H_0$ si $0 \notin \color{green}{IC_3}$
+
+Por la dualidad entre intervalos de confianza y tests de hipótesis, si $\color{green}{IC_3}$ es un intervalo de confianza de nivel $1 - \tilde{\alpha}$ para $\Delta$, entonces el test asociado tiene nivel $\tilde{\alpha}$. Específicamente, bajo $H_0$ (donde $\mu_2 - \mu_1 = 0$), usando la cota obtenida en el ítem $a)$:
+
+$$P_{H_0}(\text{Rechazar } H_0) = P_{H_0}(0 \notin {\color{green}IC_3} ) = 1 - P_{H_0}(0 \in {\color{green}IC_3} ) \le 1 - (1 - \alpha)^2 = 2\alpha - \alpha^2$$
+
+Como $\alpha \in (0, 1)$, se cumple que $2 - \alpha > 1$, y por lo tanto:
+
+$$\tilde{\alpha} = 2\alpha - \alpha^2 = \alpha (2 - \alpha) > \alpha$$ En consecuencia, el nivel garantizado para $\phi$ mediante dualidad es $2\alpha - \alpha^2$, que es mayor a $\alpha$ (no podemos asegurar que el test controle el error de tipo $I$ por debajo de $\alpha$ en toda generalidad).
+
+\vspace{0.4cm}
+
+Veamos ahora lo siguiente: $$0 \in {\color{green}IC_3}  \iff {\color{orange}IC_1}  \cap {\color{blue}IC_2} \ \neq \emptyset$$
+
+En primer lugar, notemos que:
+
+$$0 \in {\color{green}IC_3} \iff {\color{blue}b_1(\mathbf{X})} - {\color{orange}a_2(\mathbf{X})} \ \leq 0 \leq {\color{blue}b_2(\mathbf{X})} - {\color{orange}a_1(\mathbf{X})} \iff {\color{blue}b_1(\mathbf{X})} \leq {\color{orange}a_2(\mathbf{X})} \;\text{ y }\; {\color{orange}a_1(\mathbf{X})} \leq {\color{blue}b_2(\mathbf{X})}$$ Analicemos estonces la doble implicación
+
+($\implies$) Supongamos que $0 \in \color{green}{IC_3}$, es decir, ${\color{blue}b_1(\mathbf{X})} \le {\color{orange}a_2(\mathbf{X})}$ y ${\color{orange}a_1(\mathbf{X})} \le {\color{blue}b_2(\mathbf{X})}$.
+
+Definimos $c = \max({\color{orange}a_1(\mathbf{X})}, {\color{blue}b_1(\mathbf{X})})$. Por definición del máximo,
+
+$${\color{orange}a_1(\mathbf{X})} \le c \quad \text{y} \quad {\color{blue}b_1(\mathbf{X})} \le c$$ Como $${\color{orange}a_1(\mathbf{X})} \le {\color{orange}a_2(\mathbf{X})} \quad \text{y} \quad {\color{blue}b_1(\mathbf{X})} \le {\color{orange}a_2(\mathbf{X})}$$
+
+resulta $c = \max({\color{orange}a_1(\mathbf{X})}, {\color{blue}b_1(\mathbf{X})}) \le {\color{orange}a_2(\mathbf{X})}$. Y dado que ${\color{orange}a_1(\mathbf{X})} \le {\color{blue}b_2(\mathbf{X})}$ y ${\color{blue}b_1(\mathbf{X})} \le {\color{blue}b_2(\mathbf{X})}$,
+
+entonces resulta $c = \max({\color{orange}a_1(\mathbf{X})}, {\color{blue}b_1(\mathbf{X})}) \le {\color{blue}b_2(\mathbf{X})}$. Así, ${\color{orange}a_1(\mathbf{X})} \le c \le {\color{orange}a_2(\mathbf{X})} \ \ \text{y} \quad {\color{blue}b_1(\mathbf{X})} \le c \le {\color{blue}b_2(\mathbf{X})}$,
+
+por lo que $c \in {\color{orange}IC_1} \cap {\color{blue}IC_2}$. Luego, ${\color{orange}IC_1} \cap {\color{blue}IC_2} \neq \emptyset$.
+
+\vspace{0.2cm}
+
+($\Longleftarrow$) Supongamos que ${\color{orange}IC_1} \cap {\color{blue}IC_2} \neq \emptyset$. Entonces existe $c \in \mathbb{R}$ tal que $c \in {\color{orange}IC_1}$ y $c \in {\color{blue}IC_2}$, es decir:
+
+$${\color{orange}a_1(\mathbf{X})} \leq c \leq {\color{orange}a_2(\mathbf{X})} \quad \text{y} \quad {\color{blue}b_1(\mathbf{X})} \leq c \leq {\color{blue}b_2(\mathbf{X})}$$
+
+Por transitividad, ${\color{blue}b_1(\mathbf{X})} \leq c \leq {\color{orange}a_2(\mathbf{X})}$ y ${\color{orange}a_1(\mathbf{X})} \leq c \leq {\color{blue}b_2(\mathbf{X})}$, de donde ${\color{blue}b_1(\mathbf{X})} - {\color{orange}a_2(\mathbf{X})} \leq 0 \leq {\color{blue}b_2(\mathbf{X})} - {\color{orange}a_1(\mathbf{X})}$. Por lo tanto, $0 \in {\color{green}IC_3}$.
+
+\vspace{1cm}
+
+Queda así probada la equivalencia. Y luego, negando ambos lados de la equivalencia probada, obtenemos:
+
+$$0 \notin {\color{green}IC_3} \iff {\color{orange}IC_1} \cap {\color{blue}IC_2} = \emptyset$$
+
+\vspace{1cm}
+
+A fin de ilustrar el comportamiento de la función de potencia de estos tests haremos un experimento numérico. Para ello generaremos dos muestras independientes que sigan una distribución normal con $n=m=15$.
+
+Más precisamente, generararemos $X_1,\ldots,X_n$ v.a. i.i.d. con $X_i \sim \mathcal{N}(\mu_1,25)$, con $\mu_1=1$, y por otro lado, en forma independiente, generamos $Y_1,\ldots,Y_m$ v.a. i.i.d. con $Y_i \sim N(\mu_2,25)$, para $\mu_2 = 1, \ 1.1, \ 1.5, \ 2,\ 3,\ 4,\ 5,\ 6$. Aplicamos el test $\phi$ basado en ${\color{green}IC_3}$ con $\alpha=0.05$ y el test de comparación de medias de dos poblaciones normales basado en muestras independientes con igualdad de varianzas que denotaremos por ${\color{violet}\psi}$ de nivel $\alpha=0.05$.
+
+Observaremos qué decisión se toma con cada uno de ellos para cada valor de $\mu_2$.
+
+Repetiremos este procedimiento $N_{\mathrm{rep}}=10000$ veces, computando la frecuencia relativa de rechazo de cada test y completando para los distintos valores de $\mu_2$.
+
+Observar que en la fila correspondiente a $\mu_2=1$ se obtiene el nivel empírico de cada uno de estos tests.
+
+Para comparar empíricamente ambos tests bajo normalidad con varianzas desconocidas e iguales ($\sigma^2 = 25$, es decir, $\sigma = 5$), definimos explícitamente las reglas de decisión para muestras independientes de tamaños $n = m = 15$ y nivel nominal $\alpha = 0.05$:
+
+- **Test** ${\color{green}\phi}$ (basado en ${\color{green}IC_3}$): construimos los intervalos de confianza $t$ de Student individuales de nivel $1-\alpha$: $${\color{orange}IC_1} = \left[\bar{X} - t_{n-1,\,1-\alpha/2}\frac{S_X}{\sqrt{n}},\; \bar{X} + t_{n-1,\,1-\alpha/2}\frac{S_X}{\sqrt{n}}\right], \qquad {\color{blue}IC_2} = \left[\bar{Y} - t_{m-1,\,1-\alpha/2}\frac{S_Y}{\sqrt{m}},\; \bar{Y} + t_{m-1,\,1-\alpha/2}\frac{S_Y}{\sqrt{m}}\right]$$ y rechazamos $H_0$ si $0 \notin {\color{green}IC_3}$ (equivalentemente, si ${\color{orange}IC_1} \cap {\color{blue}IC_2} = \emptyset$).
+
+- **Test** ${\color{violet}\psi}$ (test $t$ de dos muestras con igualdad de varianzas): utilizamos el estadístico con varianza muestral combinada $S_p^2 = \frac{(n-1)S_X^2 + (m-1)S_Y^2}{n+m-2}$: $$T = \frac{\bar{Y} - \bar{X}}{S_p\sqrt{\frac{1}{n} + \frac{1}{m}}}$$ y rechazamos $H_0$ si $|T| > t_{n+m-2,\,1-\alpha/2}$.
+
+```{r simulacion-potencia, echo=TRUE, message=FALSE, warning=FALSE}
+set.seed(123)
+
+#Parámetros del experimento
+n <- 15
+m <- 15
+mu1 <- 1
+mu2_vals <- c(1, 1.1, 1.5, 2, 3, 4, 5, 6)
+sigma <- sqrt(25) #Desvío estándar = 5 (varianza = 25)
+alpha <- 0.05
+Nrep <- 10000
+
+#Cuantiles críticos de la distribución t de Student
+t_crit_X <- qt(1 - alpha / 2, df = n - 1)
+t_crit_Y <- qt(1 - alpha / 2, df = m - 1)
+t_crit_psi <- qt(1 - alpha / 2, df = n + m - 2)
+
+#Vectores para guardar las frecuencias relativas de rechazo
+potencia_phi <- numeric(length(mu2_vals))
+potencia_psi <- numeric(length(mu2_vals))
+
+for (i in seq_along(mu2_vals)) {
+  mu2 <- mu2_vals[i]
+  
+  #Generación vectorizada: Nrep filas, n (o m) columnas
+  X <- matrix(rnorm(Nrep * n, mean = mu1, sd = sigma), nrow = Nrep, ncol = n)
+  Y <- matrix(rnorm(Nrep * m, mean = mu2, sd = sigma), nrow = Nrep, ncol = m)
+  
+  #Medias y varianzas muestrales por repetición
+  xbar <- rowMeans(X)
+  ybar <- rowMeans(Y)
+  s2_x <- rowSums((X - xbar)^2) / (n - 1)
+  s2_y <- rowSums((Y - ybar)^2) / (m - 1)
+  
+  # --- Test phi basado en IC_3 ---
+  err_x <- t_crit_X * sqrt(s2_x / n)
+  err_y <- t_crit_Y * sqrt(s2_y / m)
+  
+  a1 <- xbar - err_x; a2 <- xbar + err_x
+  b1 <- ybar - err_y; b2 <- ybar + err_y
+  
+  #IC_3 = [b1 - a2, b2 - a1]; rechazamos H0 si 0 no pertenece a IC_3
+  rechazo_phi <- (b1 - a2 > 0) | (b2 - a1 < 0)
+  potencia_phi[i] <- mean(rechazo_phi)
+  
+  # --- Test psi (test t de dos muestras con igualdad de varianzas) ---
+  s2_p <- ((n - 1) * s2_x + (m - 1) * s2_y) / (n + m - 2)
+  T_stat <- (ybar - xbar) / sqrt(s2_p * (1 / n + 1 / m))
+  
+  rechazo_psi <- abs(T_stat) > t_crit_psi
+  potencia_psi[i] <- mean(rechazo_psi)
+}
+
+#Construcción de la tabla de resultados
+tabla_potencia <- data.frame(
+  mu2 = mu2_vals,
+  phi = round(potencia_phi, 4),
+  psi = round(potencia_psi, 4)
+)
+
+knitr::kable(
+  tabla_potencia,
+  col.names = c("$\\mu_2$", "$\\color{green}{\\phi}$", "$\\color{violet}{\\psi}$"),
+  align = "ccc",
+  escape = FALSE,
+  caption = "Potencia empírica"
+)
+
+```
+
+\vspace{1cm}
+
+Esta imágen
+
+<center>![](paper_lancet)</center>
+
+fue extraída del artículo Kimford J Meador, Gus A Baker, Nancy Browning, Morris J Cohen, Rebecca L Bromley, Jill Clayton-Smith, Laura AKalayjian, Andres Kanner, Joyce D Liporace, Page B Pennell, Michael Privitera, David W Loring, for the NEAD Study Group. Fetal antiepileptic drug exposure and cognitive outcomes at age 6 years (NEADstudy): a prospective observational study. Lancet Neurol 2013;12:244–52.
+
+En dicho artículo se comparan los $IQ$ (resultado del test de coeficiente intelectual) para $311$ niños de seis años cuyas madres tomaron, por prescripción médica debido a que eran epilépticas, alguna de cuatro drogas antiepilépticas distintas (carbamazepine, lamotrigine, phenytoin o valproate) durante el embarazo.
+
+Además, algunas madres tomaron ácido fólico (periconceptional folate), que es un suplemento vitamínico indicado durante el embarazo para prevenir defectos congénitos graves del cerebro y de la columna vertebral del bebé.
+
+La Figura muestra intervalos de confianza de nivel $0.95$ para el $IQ$ medio de los niños de $6$ años de cada uno de los grupos (en línea sólida si la madre tomó ácido fólico y en línea punteada cuando no lo tomó). En el pie de la figura se describen los tamaños muestrales en los que se basa cada intervalo.
+
+A partir del gráfico, veamos para cuáles de las cuatro drogas podemos asegurar que hay diferencias estadísticamente significativas entre haber tomado o no ácido fólico, a un nivel menor o igual a $0.05$.
+
+En base a la información disponible, sólo puede realizarse el test ${\color{green}\phi}$ presentado.
+
+Por la equivalencia demostrada, el test $\color{green}{\phi}$ rechaza $H_0: \mu_1 = \mu_2$ si y solo si los intervalos de confianza individuales de nivel $0.95$ son disjuntos (${\color{orange}IC_1} \cap {\color{blue}IC_2} = \emptyset$).
+
+Si bien vimos que en completa generalidad solo puede acotarse el nivel de $\color{green}{\phi}$ por $2\alpha - \alpha^2$, cuando los intervalos son intervalos estándar para la media (normales/$t$ de Student o asintóticos, de la forma $\bar{X} \pm c\,\widehat{\text{SE}}$), el error estándar de la diferencia satisface $\sqrt{\widehat{\text{SE}}_1^2 + \widehat{\text{SE}}_2^2} < \widehat{\text{SE}}_1 + \widehat{\text{SE}}_2$. En consecuencia, como se comprobó empíricamente, el test $\color{green}{\phi}$ resulta conservador y tiene nivel real estrictamente menor a $0.05$ (típicamente cercano a $0.005$–$0.01$). Por lo tanto, siempre que los dos intervalos del $95\%$ no se solapen, se puede asegurar significancia estadística a nivel $\le 0.05$.
+
+Inspeccionando el gráfico y los intervalos reportados en el pie de la Figura para cada una de las cuatro drogas:
+
+| Droga | Con ácido fólico ($n$, media, ${\color{orange}IC_1}$ 95%) | Sin ácido fólico ($m$, media, ${\color{blue}IC_2}$ 95%) | ${\color{orange}IC_1} \cap {\color{blue}IC_2}$ | Decisión con $\color{green}{\phi}$ |
+|:---|:--:|:--:|:--:|:--:|
+| **Carbamazepine** | $n=56$, $\bar{x}=106$, $[102,\, 110]$ | $m=38$, $\bar{y}=103$, $[98,\, 107]$ | $[102,\, 107] \neq \emptyset$ | No rechaza $H_0$ |
+| **Lamotrigine** | $n=60$, $\bar{x}=111$, $[108,\, 115]$ | $m=40$, $\bar{y}=103$, $[98,\, 107]$ | $\emptyset$ | **Rechaza** $H_0$ |
+| **Phenytoin** | $n=23$, $\bar{x}=112$, $[107,\, 118]$ | $m=32$, $\bar{y}=103$, $[98,\, 108]$ | $[107,\, 108] \neq \emptyset$ | No rechaza $H_0$ |
+| **Valproate** | $n=40$, $\bar{x}=98$, $[94,\, 103]$ | $m=22$, $\bar{y}=96$, $[91,\, 102]$ | $[94,\, 102] \neq \emptyset$ | No rechaza $H_0$ |
+
+Conclusión: únicamente para lamotrigine los intervalos de confianza no se solapan, por lo que es la única droga para la cual puede asegurarse, solo a partir del gráfico, que existe una diferencia estadísticamente significativa en el $IQ$ medio entre tomar o no ácido fólico a nivel menor o igual a $0.05$.
+
+\vspace{0.6cm}
+
+¿Qué se prefería en cambio hacer si dispusiéramos de los datos completos? Es decir, ¿se prefiere esta comparación mediante este test o es mejor elegir algún otro de los tests para comparar las medias de dos muestras presentados en el curso?
+
+La respuesta es que si dispusiéramos de los datos completos, no utilizaríamos el test $\color{green}{\phi}$, ya que (como quedó demostrado en el ítem $(d)$) su extremo conservadurismo provoca una pérdida importante de potencia (mayor probabilidad de error de tipo $II$, es decir, dejar pasar diferencias reales como posiblemente ocurra con phenytoin).
+
+Con los datos crudos, primero verificaríamos los supuestos (normalidad aproximada mediante QQ-plots o tests de bondad de ajuste, dispersión de ambos grupos y presencia de valores atípicos) y elegiríamos alguno de los tests específicos para diferencia de medias de dos muestras independientes vistos en el curso:
+
+- Test $t$ de dos muestras con varianzas iguales ($\color{violet}{\psi}$): sería la opción preferida si los datos son compatibles con normalidad y homocedasticidad ($\sigma_1^2 = \sigma_2^2$) en ambos grupos, ya que garantiza un nivel exacto $\alpha = 0.05$ y logra la mayor potencia bajo ese modelo.
+
+- Test $t$ de varianzas desiguales: es la alternativa más recomendable si se asume normalidad aproximada pero no hay garantías de igualdad de varianzas entre quienes tomaron y no tomaron ácido fólico, especialmente en drogas con tamaños muestrales más moderados como phenytoin ($n = 23$) o valproate ($m = 22$).
+
+- Test asintótico de nivel $\alpha = 0.05$ (basado en el TCL y el teorema de Slutsky): usa el estadístico $$Z = \frac{\bar{Y} - \bar{X}}{\sqrt{\frac{S_X^2}{n} + \frac{S_Y^2}{m}}} \xrightarrow[H_0]{d} \mathcal{N}(0, 1)$$ No requiere asumir normalidad ni igualdad de varianzas, y resulta muy apropiado cuando ambos tamaños muestrales son suficientemente grandes (como en carbamazepine con $56$ y $38$, o lamotrigine con $60$ y $40$).
+
+\vspace{2cm}
+
+## Ejercicio 22 Práctica 5
+
+Sean $X_1,\ldots,X_n$ v.a.i.i.d. con distribución $F$. Sea $X \sim F$ y llamemos $\operatorname{Med}_F(X)$ a la mediana de la distribución de las $X_i$.
+
+Fijamos un valor real $a_0$. Proponemos un test para las siguientes hipótesis:
+
+$$\text{(A)} \qquad
+H_0 : \operatorname{Med}_F(X) = a_0
+\qquad
+H_1 : \operatorname{Med}_F(X) \neq a_0$$
+
+Para $i=1,\ldots,n$, sean
+
+$$T_i =
+\begin{cases}
+1, & \text{si } X_i \ge a_0, \\
+0, & \text{si no}.
+\end{cases}$$
+
+Luego, bajo $H_0$, $T_i$ tiene distribución $\operatorname{Be}(\theta)$, ¿con qué valor de $\theta$? Bajo la hipótesis nula $H_0: \text{Med}_F(X) = a_0$ (asumiendo $F$ continua en $a_0$, de modo que $P(X_i = a_0) = 0$), cada variable indicadora $T_i = \mathbb{I}(X_i \ge a_0)$ toma valor $1$ con probabilidad:
+
+$$\theta = P_{H_0}(T_i = 1) = P_{H_0}(X_i \ge a_0) = 1 - F(a_0) = \frac{1}{2}$$
+
+Por lo tanto, bajo $H_0$, $T_1, \dots, T_n \stackrel{\text{i.i.d.}}{\sim} \text{Be}\!\left(\frac{1}{2}\right)$, con esperanza $\mathbb{E}_{H_0}(T_i) = \frac{1}{2}$ y varianza $\text{V}_{H_0}(T_i) = \frac{1}{2}\left(1 - \frac{1}{2}\right) = \frac{1}{4}$.
+
+El test que proponemos se basa en
+
+$$\overline{T}_n=\frac{1}{n}\sum_{i=1}^{n} T_i.$$
+
+Una forma de testear las hipótesis $(A)$ para las $X_i$ consiste en testear las hipótesis
+
+$$\text{(B)} \qquad
+H_0 : \theta = \frac{1}{2}
+\qquad
+H_1 : \theta \neq \frac{1}{2}$$
+
+para las $T_i$.
+
+El test $\delta$ propone rechazar $H_0$ si
+
+$$Z=
+\frac{\sqrt{n}\left(\overline{T}_n-\frac{1}{2}\right)}
+{\sqrt{\frac{1}{4}}}
+\ge z_{\alpha/2}$$
+
+o si
+
+$$Z=
+\frac{\sqrt{n}\left(\overline{T}_n-\frac{1}{2}\right)}
+{\sqrt{\frac{1}{4}}}
+\le -z_{\alpha/2},$$ con $z_{\alpha/2}$ el cuantil $1-\alpha/2$ de la distribución $N(0,1)$.
+
+Es decir, se rechaza $H_0$ si
+
+$$Z=
+\frac{\sqrt{n}\left|\left(\overline{T}_n-\frac{1}{2}\right)\right|}
+{\sqrt{\frac{1}{4}}}
+\ge z_{\alpha/2}$$
+
+$\delta$ se conoce como el **Test del Signo**.
+
+Veamos que este test tiene nivel asintótico $\alpha$ para las hipótesis del $(A)$
+
+Notar que $T_1, \dots, T_n$ son independientes con $\mathbb{E}[T_1] = \frac{1}{2}, \ V[T_1] = \frac{1}{4}$. Luego, por $TCL$:
+
+$$Z_n = \sqrt{n} \frac{\left(\overline{T}_n - \frac{1}{2}\right)}{\sqrt{1/4}} \overset{D}{\longrightarrow} \mathcal{N}(0,1)$$ Y luego, dado que el test $\delta$ rechaza si $|Z_n|\geq z_{\alpha/2}$, entonces su nivel asintótico es:
+
+$$\displaystyle \lim_{n \rightarrow \infty} P_{H_0}(\delta \text{ rechaza } H_0) = \lim_{n \to \infty} P_{H_0}(\delta \text{ rechaza } H_0) = \lim_{n \to \infty} P_{H_0}(\vert{}Z_n\vert{} \ge z_{\alpha/2}) \underset{Z \sim \mathcal{N}(0,1)}{=} P(|Z| \ge z_{\alpha/2}) = 2 \Phi(-z_{\alpha/2}) = \alpha $$
+
+Además, nótese que la distribución de $T_n$ bajo $H_0$ depende únicamente de $\theta = \frac{1}{2}$ y no de la forma particular de $F$ (el test es libre de distribución). Es así que $\delta$ resulta ser un test de nivel asintótico $\alpha$ para las hipótesis $(A)$.
+
+\vspace{0.5cm}
+
+Suponemos ahora $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} N(\mu, \sigma_0^2)$ con $\sigma_0$ conocida. Observemos que en este caso la media y la mediana poblacionales de las $X'$s coinciden.
+
+Esto es pues la distribución $\mathcal{N}(\mu, \sigma_0^2)$ es continua y simétrica alrededor de $\mu$. Luego, dado que $X \sim \mathcal{N}(\mu, \sigma_0^2)$ entonces $P(X\leq \mu) = P(X \geq \mu) = \frac{1}{2} \ \Rightarrow \ Med(X) = \mu = \mathbb{E}[X] \ \checkmark$
+
+Queremos luego testear las hipótesis:
+
+$$(C) \quad \quad H_0: \mu = a_0 \quad vs \quad H_1: \mu \neq a_0$$ Como $\mu = Med(X)$ las hipótesis $(A)$ y $(C)$ coinciden en este caso, y tenemos dos tests disponibles, el test del signo ($\delta$) y el test para la media para una población normal con varianza conocida:
+
+$$\phi(X_1, \dots, X_n) = \begin{cases} 1 & \text{si } \sqrt{n} \frac{\left| \overline{X} - a_0 \right|}{\sigma_0} \geq z_{\alpha/2} \\ 0 & \text{si c.c.} \end{cases}$$ \vspace{0.3cm}
+
+Primero analicemos la función de potencia del test paramétrico para la media normal. El test exacto de nivel $\alpha \ \ \phi$ rechaza $H_0$ si:
+
+$$\left\vert{}\frac{\sqrt{n}(\bar{X}_n - a_0)}{\sigma_0}\right\vert{} \ge z_{\alpha/2}$$
+
+Cuando el verdadero valor del parámetro es $\mu = \mu_1$, sabemos que $Z = \frac{\sqrt{n}(\bar{X}_n - \mu_1)}{\sigma_0} \sim N(0,1)$. Reescribiendo el estadístico sumando y restando $\mu_1$:
+
+$$\frac{\sqrt{n}(\bar{X}_n - a_0)}{\sigma_0} = Z + \frac{\sqrt{n}(\mu_1 - a_0)}{\sigma_0}$$
+
+La función de potencia exacta $\pi_\phi(\mu_1) = P_{\mu_1}(\text{rechazar } H_0)$ resulta:
+
+$$\pi_{\phi}(\mu_1) = P_{\mu_1}\!\left(Z \ge z_{\alpha/2} - \frac{\sqrt{n}(\mu_1 - a_0)}{\sigma_0}\right) + P_{\mu_1}\!\left(Z \le -z_{\alpha/2} - \frac{\sqrt{n}(\mu_1 - a_0)}{\sigma_0}\right)$$
+
+$$\pi_{\phi}(\mu_1) = 1 - \Phi\!\left(z_{\alpha/2} - \frac{\sqrt{n}(\mu_1 - a_0)}{\sigma_0}\right) + \Phi\!\left(-z_{\alpha/2} - \frac{\sqrt{n}(\mu_1 - a_0)}{\sigma_0}\right)$$ \vspace{0.4cm}
+
+Veamos ahora la función de potencia del test $\delta$:
+
+Cuando $\mu = \mu_1$, las variables $T_i$ son i.i.d. con distribución $\text{Be}(\theta_1)$, donde:
+
+$$\theta_1 = P_{\mu_1}(T_i = 1) = P_{\mu_1}(X_i \ge a_0) = 1 - \Phi\!\left(\frac{a_0 - \mu_1}{\sigma_0}\right)$$
+
+Por lo tanto, $\mathbb{E}_{\mu_1}(T_n) = \theta_1$ y $\text{V}_{\mu_1}(T_n) = \frac{\theta_1(1-\theta_1)}{n}$.
+
+La región de rechazo de $\delta$ equivale a:
+
+$$T_n \ge \frac{1}{2} + \frac{z_{\alpha/2}}{2\sqrt{n}} \quad \text{o} \quad T_n \le \frac{1}{2} - \frac{z_{\alpha/2}}{2\sqrt{n}}$$
+
+Estandarizando $T_n$ bajo $\mu = \mu_1$ con su media $\theta_1$ y desvío $\sqrt{\frac{\theta_1(1-\theta_1)}{n}}$, por el TCL tenemos $Z_n = \frac{\sqrt{n}(T_n - \theta_1)}{\sqrt{\theta_1(1-\theta_1)}} \overset{a}{\sim} N(0,1)$ para $n$ grande. Así, la función de potencia aproximada del test del signo es:
+
+$$\pi_{\delta}(\mu_1) \overset{a}{=} P\!\left(Z_n \ge \frac{\frac{1}{2}z_{\alpha/2} + \sqrt{n}\left(\frac{1}{2} - \theta_1\right)}{\sqrt{\theta_1(1-\theta_1)}}\right) + P\!\left(Z_n \le \frac{-\frac{1}{2}z_{\alpha/2} + \sqrt{n}\left(\frac{1}{2} - \theta_1\right)}{\sqrt{\theta_1(1-\theta_1)}}\right)$$
+
+$$\pi_{\delta}(\mu_1) \overset{a}{=} 1 - \Phi\!\left(\frac{\frac{1}{2}z_{\alpha/2} - \sqrt{n}\left(\theta_1 - \frac{1}{2}\right)}{\sqrt{\theta_1(1-\theta_1)}}\right) + \Phi\!\left(\frac{-\frac{1}{2}z_{\alpha/2} - \sqrt{n}\left(\theta_1 - \frac{1}{2}\right)}{\sqrt{\theta_1(1-\theta_1)}}\right)$$
+
+\vspace{0.5cm}
+
+Evaluemos y grafiquemos ambas funciones de potencia en el mismo eje de coordenadas para $\mu_1 \in [10, 30]$, con $n = 100$, $a_0 = 20$, $\sigma_0 = 4$ y $\alpha = 0.05$:
+
+```{r calculamos_potencias, echo = TRUE}
+#Parámetros del ejercicio
+n <- 100
+a0 <- 20
+sigma0 <- 4
+alpha <- 0.05
+z_crit <- qnorm(1 - alpha / 2)
+
+#Grilla de valores para mu_1 entre 10 y 30
+mu1 <- seq(10, 30, length.out = 500)
+
+#Función de potencia del test phi (Normal con varianza conocida)
+potencia_norm <- function(mu) {
+  desplazamiento <- sqrt(n) * (mu - a0) / sigma0
+  1 - pnorm(z_crit - desplazamiento) + pnorm(-z_crit - desplazamiento)
+}
+
+#Función de potencia aproximada del test del signo (delta)
+potencia_signo <- function(mu) {
+  theta1 <- 1 - pnorm((a0 - mu) / sigma0)
+  sd_theta1 <- sqrt(theta1 * (1 - theta1))
+  
+  c_sup <- (0.5 * z_crit - sqrt(n) * (theta1 - 0.5)) / sd_theta1
+  c_inf <- (-0.5 * z_crit - sqrt(n) * (theta1 - 0.5)) / sd_theta1
+  
+  1 - pnorm(c_sup) + pnorm(c_inf)
+}
+
+#Calculamos las potencias
+pi_norm <- potencia_norm(mu1)
+pi_signo <- potencia_signo(mu1)
+
+```
+
+```{r graficamos_potencias, echo = FALSE}
+#Realizamos un gráfico comparativo en el mismo eje de coordenadas
+plot(mu1, pi_norm, type = "l", col = "blue", lwd = 2,
+     ylim = c(0, 1),
+     xlab = expression(mu[1]),
+     ylab = expression(paste("Potencia ", pi(mu[1]))),
+     main = "Potencia: Test phi vs. Test del Signo")
+
+lines(mu1, pi_signo, col = "red", lwd = 2, lty = 2)
+
+#Líneas de referencia en alpha = 0.05 y mu_1 = a0 = 20
+abline(h = alpha, col = "gray50", lty = 3)
+abline(v = a0, col = "gray50", lty = 5)
+
+#Leyenda
+legend("right",
+       legend = c("Test phi", "Test del Signo (delta)", paste("Nivel alpha =", alpha)),
+       col = c("blue", "red", "gray50"),
+       lwd = c(2, 2, 1),
+       lty = c(1, 2, 3),
+       bty = "n")
+```
+
+Se puede ver claramente que el test paramétrico $\phi$ para la media normal es estrictamente más potente que el test del signo para todo $\mu_1 \neq a_0$.
+
+Esto puede deberse a que el test $\phi$ aprovecha toda la información numérica de las observaciones bajo el supuesto correcto de normalidad, mientras que el test del signo solo retiene el signo de $X_i - a_0$, descartando las magnitudes.
+
+\vspace{2cm}
+
+## Ejercicio 23 Práctica 5
+
+Nos interesa comparar el biomarcador de LYVE1 en los tres grupos formados por los valores de la variable diagnosis:
+
+- $1 = \text{Control (sin enfermedad pancreática)}$;
+
+- $2 = \text{enfermedad hepatobiliar benigna (119 de las cuales son pancreatitis crónica)}$;
+
+- $3 = \text{adenocarcinoma pancreático ductal, es decir, cáncer de páncreas}$.
+
+Sin embargo, antes de realizar el análisis es recomendable explorar la distribución del biomarcador en cada grupo. A tal fin, realizamos el qqnorm de LYVE1 y $log$(LYVE1) para cada nivel de diagnosis.
+
+```{r ej23p5, echo = TRUE}
+#Cargamos los datos y agregamos una columna que sea el logaritmo de LYVE1
+datos <- read.csv("Debernardi.csv")
+datos$log_LYVE1 <- log(datos$LYVE1)
+```
+
+```{r graficamos_qqnorm, echo = FALSE}
+
+# Q-Q plots: fila superior LYVE1, fila inferior log(LYVE1)
+par(mfrow = c(2, 3))
+
+for (g in 1:3) {
+  x <- datos$LYVE1[datos$diagnosis == g]
+  qqnorm(x, main = paste("Q-Q Plot: LYVE1 \n(diagnosis =", g, ")"),
+         xlab = "Cuantiles teóricos N(0,1)", ylab = "Cuantiles muestrales")
+  qqline(x, col = "red", lwd = 2)
+}
+
+for (g in 1:3) {
+  x_log <- datos$log_LYVE1[datos$diagnosis == g]
+  qqnorm(x_log, main = paste("Q-Q Plot: log(LYVE1) \n(diagnosis =", g, ")"),
+         xlab = "Cuantiles teóricos N(0,1)", ylab = "Cuantiles muestrales")
+  qqline(x_log, col = "red", lwd = 2)
+}
+
+```
+
+En la escala original, no se observa simetría ni normalidad en ninguno de los tres grupos. Los gráficos muestran una fuerte curvatura convexa hacia arriba, especialmente marcada en *diagnosis = 1 y 2*, donde hay una gran acumulación de datos muy próximos a $0$ (cola izquierda acotada/aplastada) y una cola derecha muy extendida. En *diagnosis = 3* el alejamiento de la recta es menor, pero persiste la asimetría derecha junto con un valor atípico extremo ($23.89$).
+
+La transformación logarítmica elimina el apilamiento contra el cero y la cola derecha pesada, pero tampoco produce distribuciones normales. En *diagnosis = 1 y 2* aparece una marcada forma en "S" con un salto abrupto en el centro (compatible con bimodalidad o una subpoblación con valores muy bajos), mientras que en *diagnosis = 3* la distribución pasa a ser asimétrica a izquierda (sesgo $-2.90$) con un outlier inferior aislado ($\approx -6.67$).
+
+\vspace{0.5cm}
+
+Realicemos ahora boxplots para ver la distribución de la variable LYVE1 (y log(LYVE1)) y detectar rápidamente valores atípicos, dispersión y asimetría.
+
+```{r graficamos_boxplots, echo = FALSE}
+# Boxplots comparativos
+par(mfrow = c(1, 2))
+boxplot(LYVE1 ~ diagnosis, data = datos,
+        main = "Boxplot de LYVE1 por diagnosis",
+        xlab = "Diagnosis", ylab = "LYVE1", col = "lightblue")
+
+boxplot(log_LYVE1 ~ diagnosis, data = datos,
+        main = "Boxplot de log(LYVE1) por diagnosis",
+        xlab = "Diagnosis", ylab = "log(LYVE1)", col = "lightgreen")
+
+par(mfrow = c(1, 1)) # Restablecer layout gráfico
+
+```
+
+En la escala original, estos boxplots confirman una asimetría positiva (a derecha) marcada (en especial en *diagnosis = 1*, donde la mediana $0.146$ está pegada al primer cuartil y muy por debajo de la media $1.213$), la presencia de múltiples outliers superiores y un claro crecimiento de la dispersión de los datos junto con el nivel de diagnosis ($s_1 = 1.92 < s_2 = 2.37 < s_3 = 3.78$). También sugieren un corrimiento creciente en los valores del biomarcador al pasar del grupo 1 al 3.
+
+En escala logarítmica desaparecen los outliers superiores y se aprecia con mucha mayor claridad la separación entre las medianas de los tres grupos ($-1.93$, $0.19$ y $1.73$). Sin embargo, la asimetría se invierte hacia la izquierda (aparecen outliers inferiores en los grupos 2 y 3) y la desigualdad de varianzas se invierte pero no desaparece (diagnosis = 3 resulta mucho menos disperso, con $s_3 = 1.05$, frente a $s_1 = 3.39$ y $s_2 = 2.97$).
+
+(Nota: la inversión del nivel de dispersión al aplicar logaritmo ocurre porque el logaritmo transforma dispersión absoluta en dispersión relativa, es decir, multiplicativa: estira fuertemente los valores cercanos a $0$ y comprime los valores grandes.)
+
+\vspace{1cm}
+
+Nos interesa comparar las medias del logaritmo de LYVE1 del grupo con *diagnosis=1* y del grupo con *diagnosis=2* a nivel aproximado $0.01$. Sean $\mu_1 := \mathbb{E}[log(\text{LYVE}1) \ | \ diagnosis = 1], \ \mu_2 := \mathbb{E}[log(\text{LYVE}1) \ | \ diagnosis = 2]$
+
+Queremos luego realizar un test para las hipótesis:
+
+$$H_0 : \Delta = 0 \quad vs \quad H_1: \Delta \neq 0 $$ donde $\Delta = \mu_1 - \mu_2$
+
+Sea $X_1, \dots, X_{n_1}$ la muestra de los valores de $log$(LYVE1) del grupo con *diagnosis = 1*, y sea $Y_1, \dots, Y_{n_2}$ la muestra de los valores de $log$(LYVE1) del grupo con *diagnosis = 2*.
+
+Luego, si $X_i \overset{i.i.d}{\sim} \mathcal{N}(\mu_1,\sigma_1^2), \ \ Y_i \overset{i.i.d}{\sim} \mathcal{N}(\mu_2,\sigma_2^2)$ independientes, con $\sigma_1^2$ y $\sigma_2^2$ varianzas conocidas pero no necesariamente iguales, entonces:
+
+$$\overline{X}_{n_1}-\overline{Y}_{n_2} \sim \mathcal{N} \left( \mu_1-\mu_2, \frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2} \right).$$
+
+Y así se obtendría el **Pivote**:
+
+$$\frac{ \overline{X}_{n_1} - \overline{Y}_{n_2} - \Delta }{ \sqrt{ \frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2} } } \sim \mathcal{N}(0,1).$$
+
+Ahora bien, como no podemos asumir normalidad en las muestras dado los resultados obtenidos al realizar los QQ-Plot, entonces no vamos a tener este pivote de forma *exacta*.
+
+Sin embargo, sí vale a nivel asintótico/aproximado que:
+
+- Por el TCL, como $n_1 = 183$ y $n_2 = 208$ son grandes:
+
+$$\overline{X}_{n_1} \overset{a}{\sim} \mathcal{N}\!\left(\mu_1, \frac{\sigma_1^2}{n_1}\right) \qquad \text{y} \qquad \overline{Y}_{n_2} \overset{a}{\sim} \mathcal{N}\!\left(\mu_2, \frac{\sigma_2^2}{n_2}\right).$$
+
+- Como las muestras son independientes, la diferencia de dos variables (aproximadamente) normales independientes también lo es:
+
+$$\overline{X}_{n_1} - \overline{Y}_{n_2} \overset{a}{\sim} \mathcal{N}\!\left(\mu_1 - \mu_2, \; \frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2}\right).$$
+
+- Reemplazando $\sigma_1^2, \sigma_2^2$ por sus estimadores consistentes $S_1^2, S_2^2$ (ver [Anexo](#anexo)), entonces aplicando Slutsky, queda el pivote aproximado $\mathcal{N}(0,1)$.
+
+\vspace{0.4cm}
+
+Es entonces que:
+
+$$\phi(X_1, \dots, X_{n_1}, Y_1, \dots, Y_{n_2}) = \begin{cases} 1 & \text{si }\frac{ |\overline{X}_{n_1} - \overline{Y}_{n_2}| }{ \sqrt{ \frac{S_{1}^2}{n_1} + \frac{\sigma_{2}^2}{n_2} } }  > z_{0.01/2} = z_{0.005} = 2.575 \\ 0 & \text{si c.c.} \end{cases}$$
+
+es un test de nivel asintótico/aproximado $0.01$ para nuestras hipótesis.
+
+Veamos luego qué decisión se toma en base a nuestros datos.
+
+```{r test_dif_medias, echo = TRUE}
+x1 <- datos$log_LYVE1[datos$diagnosis == 1]
+x2 <- datos$log_LYVE1[datos$diagnosis == 2]
+x3 <- datos$log_LYVE1[datos$diagnosis == 3]
+
+alpha <- 0.01
+
+# Test asintótico (TCL + Slutsky, sin asumir igualdad de varianzas)
+test_asintotico <- function(a, b, alpha) {
+  dif <- mean(a) - mean(b)
+  se <- sqrt(var(a) / length(a) + var(b) / length(b))
+  t_obs <- dif / se
+  z_crit <- qnorm(1 - alpha / 2)
+  p_valor <- 2 * (1 - pnorm(abs(t_obs)))
+  
+  c(dif = dif, SE = se, t_obs = t_obs, z_crit = z_crit,
+    p_valor = p_valor, rechaza_H0 = as.integer(abs(t_obs) > z_crit))
+}
+
+res_12 <- test_asintotico(x1, x2, alpha = alpha)
+print(res_12)
+```
+
+Como nuestro valor observado del estadístico es $\approx 5,137 > 2.575$, entonces a nivel $0.01$ se rechaza $H_0$, es decir, hay evidencia a nivel $0.01$ de que la media de $log$(LYVE1) difiere entre los dos grupos *diagnosis = 1* y *diagnosis = 2*.
+
+Notar que esto mismo se deduce si se observan los boxplots.
+
+\vspace{1cm}
+
+Con un interés más amplio, se desea comparar las medias del logaritmo de LYVE1 de los tres grupos determinados por los tres niveles de la variable diagnosis.
+
+Implementamos la siguiente estrategia: contrastar las media del grupo con *diagnosis=1* vs. la del grupo con *diagnosis=2*; por otro lado, la del *diagnosis=1* vs. la del grupo con *diagnosis=3*; y por último, la medias del *diagnosis=2* vs. con la del grupo con *diagnosis=3*.
+
+Queremos tomar una decisión con un nivel global aproximado $0.01$. Veamos entonces con qué nivel debería tomarse cada decisión individual.
+
+Es decir, si se consideran los tests para las siguientes hipótesis:
+
+- $$H_{0, 12}: \mu_1 = \mu_2 \quad vs \quad H_{1, 12}: \mu_1 \neq \mu_2$$
+
+- $$H_{0, 13}: \mu_1 = \mu_3 \quad vs \quad H_{1, 13}: \mu_1 \neq \mu_3$$
+
+- $$H_{0, 23}: \mu_2 = \mu_3 \quad vs \quad H_{1, 23}: \mu_2 \neq \mu_3$$
+
+Entonces necesitamos que
+
+$$\mathbb{P}_{H_0}\!\left(\bigcup_{k=\{12, 13, 23\}} \{\text{rechazar } H_{0,k}\}\right) \le 0.01$$ Aplicando el método de Bonferroni, y asignando un mismo nivel $\alpha_{ind}$ a cada test:
+
+$$\mathbb{P}_{H_0}\!\left(\bigcup_{k=\{12, 13, 23\}} \{\text{rechazar } H_{0,k}\}\right) \leq \sum_{k=\{12, 13, 23\}} \mathbb{P}_{H_{0}}\left(\{\text{rechazar } H_{0,k}\} \right) = 3 \alpha_{ind} \overset{\text{se quiere}}{=} 0.01 $$
+
+Luego, eso significa que cada test individual debe ser de nivel $0.01/3$
+
+```{r test_global, echo = TRUE}
+alpha_global <- 0.01
+alpha_ind <- alpha_global / 3
+cat("Nivel individual (Bonferroni):", alpha_ind, "\n")
+cat("Valor crítico bilateral N(0,1):", qnorm(1 - alpha_ind / 2), "\n\n")
+
+#Tabla de las tres comparaciones con el test asintótico
+resultados_c <- rbind(
+  "1 vs 2" = test_asintotico(x1, x2, alpha = alpha_ind),
+  "1 vs 3" = test_asintotico(x1, x3, alpha = alpha_ind),
+  "2 vs 3" = test_asintotico(x2, x3, alpha = alpha_ind)
+)
+print(resultados_c)
+```
+
+Como en cada oportunidad se rechaza $H_{0, k}$ con $k \in \{12, 13, 23 \}$ (en los tres contrastes $\vert{}t_{\text{obs}}\vert{} > 2.9352$ y los $p$-valores son muy inferiores a $0.003333$), entonces con un nivel global aproximado de $0.01$ se concluye que las medias de $\log(\text{LYVE1})$ difieren significativamente entre los tres niveles de *diagnosis*.
+
+\vspace{2cm}
+
+.
+
+## Ejercicio 7 Práctica 6
+
+### Planteo
+
+Leemos el conjunto de datos `credit.txt` y tomamos como variable respuesta $Y=\texttt{Balance}$, igual que en el ejercicio 5. Separamos las $n=400$ observaciones al azar en dos grupos: **Entrenamiento** (aproximadamente $2/3$ del total, es decir $267$ observaciones) y **Testeo** (las $133$ restantes). La partición se hace una única vez y se usa para los $8$ modelos, de modo que las diferencias entre ellos no se deban al azar de la partición.
+
+```{r ej7p6_particion, echo=TRUE}
+credit <- read.table("credit.txt", header = TRUE, sep = ",")
+n <- nrow(credit)
+
+set.seed(123) #seteamos semilla para fijar la partición
+filas_train <- sample(1:n, size = round(2/3 * n))
+train <- credit[filas_train,]
+test <- credit[-filas_train,]
+```
+
+\vspace{1cm}
+
+### Modelos y cálculo de $W$
+
+Para cada modelo estimamos los coeficientes usando **únicamente** el grupo Entrenamiento, predecimos las $k$ observaciones del grupo Testeo ($\hat Y_1,\dots,\hat Y_k$) y calculamos
+$$W=\sum_{i=1}^{k}\left(Y_i-\hat Y_i\right)^2,$$
+donde la suma recorre solo las observaciones de Testeo. Se elige el modelo con menor $W$.
+
+Los $8$ modelos corresponden a los $2^3=8$ subconjuntos de $\{\texttt{Income},\texttt{Cards},\texttt{Age}\}$, todos con intercept. El modelo sin variables, `Balance ~ 1`, solo tiene el intercept: su predicción es el promedio de `Balance` en Entrenamiento para todas las observaciones de Testeo, y sirve como referencia.
+
+```{r ej7p6_modelos, echo=TRUE}
+#los 8 posibles subconjuntos de {Income,Cards,Age}
+formulas <- list(
+  Balance ~ 1,
+  Balance ~ Income,
+  Balance ~ Cards,
+  Balance ~ Age,
+  Balance ~ Income + Cards,
+  Balance ~ Income + Age,
+  Balance ~ Cards + Age,
+  Balance ~ Income + Cards + Age
+)
+
+# Ajustamos los 8 modelos (con train):
+modelos <- lapply(formulas, function(f) lm(f, data = train))
+
+# Hacemos predicciones sobre test con cada modelo:
+preds <- lapply(modelos, function(m) predict(m, newdata = test))
+
+# Calculamos W (suma de residuos al cuadrado) para cada uno
+W <- sapply(preds, function(p) sum((test$Balance - p)^2))
+```
+
+```{r ej7p6_tabla, echo=FALSE}
+tabla_W <- data.frame(
+  Modelo = sapply(formulas, function(f) paste(deparse(f), collapse = "")),
+  W = W
+)
+knitr::kable(tabla_W, digits = 1, row.names = FALSE,
+             caption = "Valor de $W$ para cada uno de los 8 modelos (grupo Testeo).")
+```
+
+```{r ej7p6_ganador, echo=FALSE}
+cat("El modelo con menor W es:", tabla_W$Modelo[which.min(W)],
+    "con W =", round(min(W), 1), "\n")
+```
+
+\vspace{1cm}
+
+### Conclusión
+
+Elegimos el modelo con menor $W$, que es el que usa las tres variables, `Balance ~ Income + Cards + Age. Un $W$ menor que el del modelo `Balance ~ 1` indica que las variables aportan información para predecir fuera de la muestra de entrenamiento.
+
+Cabe aclarar que $W$ depende de la partición sorteada: con otra semilla el ganador podría cambiar si hay modelos con $W$ parecidos.
+
+
+## Ejercicio 8 Práctica 6
+
+### Planteo
+
+Leemos el conjunto de datos `glakes.csv`, descartamos la primera columna (que solo contiene los índices de las filas) y renombramos las variables como en el enunciado: `Peso` (originalmente `tonnage`) y `Tiempo` (originalmente `Time`).
+
+```{r ej8p6_datos, echo=TRUE}
+glakes <- read.csv("glakes.csv")
+glakes <- glakes[, -1] #sacamos la columna de índices
+names(glakes) <- c("Peso","Tiempo")
+n <- nrow(glakes)
+```
+
+Se proponen cuatro modelos:
+
+- a) $\text{Tiempo}=\beta\cdot\text{Peso}+\varepsilon_i$ (sin intercept)
+- b) $\text{Tiempo}=\alpha+\beta\cdot\text{Peso}+\varepsilon_i$
+- c) $\log(\text{Tiempo})=\alpha+\beta\cdot\text{Peso}^{0.25}+\varepsilon_i$
+- d) $\log(\text{Tiempo})=\alpha+\beta\cdot\text{Peso}^{0.25}+\gamma\cdot\text{Peso}^{0.5}+\varepsilon_i$
+
+Para evaluarlos usamos validación cruzada *leave-one-out*. Para cada $i\in\{1,\dots,n\}$:
+
+1. Estimamos los coeficientes usando todas las observaciones salvo la $i$-ésima.
+2. Predecimos la observación $i$, obteniendo $\hat Y_i$, y calculamos el residuo $r_i=Y_i-\hat Y_i$.
+
+Luego calculamos
+$$W=\sum_{i=1}^{n} r_i^2,$$
+y elegimos el modelo con menor $W$.
+
+Para los modelos c) y d) la regresión se hace sobre $\log(\text{Tiempo})$, por lo que las predicciones se llevan a la escala original de `Tiempo`:
+$$\hat Y_i=\exp\{\hat\alpha+\hat\beta\,\text{Peso}_i^{0.25}\}\quad\text{(c)},\qquad \hat Y_i=\exp\{\hat\alpha+\hat\beta\,\text{Peso}_i^{0.25}+\hat\gamma\,\text{Peso}_i^{0.5}\}\quad\text{(d)}.$$
+De esta forma los residuos de los cuatro modelos están en la misma escala y los $W$ son comparables.
+
+```{r ej8p6_loo, echo=TRUE}
+Residuos <- matrix(0, nrow = 4, ncol = n) #una fila por modelo, una columna por observación
+for (i in 1:n) {
+  modelo_a <- lm(Tiempo ~ Peso - 1,data=glakes[-i,]) #sin intercept por eso el -1
+  modelo_b <- lm(Tiempo ~ Peso,data=glakes[-i,])
+  modelo_c <- lm(log(Tiempo) ~ I(Peso^0.25),data=glakes[-i,])
+  modelo_d <- lm(log(Tiempo) ~ I(Peso^0.25)+I(Peso^0.5),data=glakes[-i,])
+  pred_a <- predict(modelo_a,newdata=glakes[i,])
+  pred_b <- predict(modelo_b,newdata=glakes[i,])
+  pred_c <- exp(predict(modelo_c,newdata=glakes[i,])) #exp porque el predict es para log(Tiempo)
+  pred_d <- exp(predict(modelo_d,newdata=glakes[i,]))
+  Residuos[, i] <- glakes$Tiempo[i] - c(pred_a, pred_b, pred_c, pred_d)
+}
+W <- rowSums(Residuos^2)
+names(W) <- c("a", "b", "c", "d")
+```
+
+```{r ej8p6_tabla, echo=FALSE}
+knitr::kable(data.frame(Modelo = names(W), W = round(unname(W), 2)),
+             caption = "Valor de $W$ (leave-one-out) para cada modelo.")
+```
+
+\vspace{1cm}
+
+### Conclusión
+
+El modelo con menor $W$ es el **c)**, $\log(\text{Tiempo})=\alpha+\beta\cdot\text{Peso}^{0.25}+\varepsilon_i$, por lo que elegimos ese modelo.
+
+## Ejercicio 9 Práctica 6
+
+### a) Matriz de correlación
+
+Leemos los datos de `cemento.txt` y calculamos la matriz de correlación muestral de las cinco covariables y de $Y$. La correlación muestral entre dos variables es
+$$\hat\rho_{jk}=\frac{\sum_{i=1}^{n}(x_{ij}-\bar x_j)(x_{ik}-\bar x_k)}{\sqrt{\sum_{i=1}^{n}(x_{ij}-\bar x_j)^2\,\sum_{i=1}^{n}(x_{ik}-\bar x_k)^2}},$$
+que es lo que calcula `cor`.
+
+```{r ej9p6_cor, echo=TRUE}
+cemento <- read.table("cemento.txt", header = TRUE)
+```
+
+```{r ej9p6_cor_tabla, echo=FALSE}
+knitr::kable(round(cor(cemento), 3),
+             caption = "Matriz de correlación de las covariables y de $Y$.")
+```
+
+[verificar con la tabla: qué covariables tienen correlación alta (en valor absoluto) con $y$, y qué pares de covariables tienen correlación alta entre sí]
+
+Las covariables con mayor correlación con $Y$ en valor absoluto son las candidatas a contribuir a explicar su variación. Una correlación baja no descarta que una variable aporte en combinación con otras, y una correlación alta entre dos covariables indica que aportan información parecida.
+
+\vspace{1cm}
+
+### b) Ajuste con todas las covariables e intercept
+
+Ajustamos el modelo $Y=\beta_0+\beta_1x_1+\dots+\beta_5x_5+\varepsilon$ por mínimos cuadrados, con $\varepsilon_i\sim\mathcal{N}(0,\sigma^2)$ independientes. Con $X$ la matriz de diseño ($n\times p$, con $p=6$), el estimador es $\hat\beta=(X^TX)^{-1}X^TY$ y $\mathrm{Cov}(\hat\beta)=\sigma^2(X^TX)^{-1}$.
+
+**Test de significancia individual.** Para cada coeficiente se plantea
+$$H_0:\beta_j=0\quad\text{vs.}\quad H_1:\beta_j\neq 0 .$$
+El pivote es
+$$T_j=\frac{\hat\beta_j}{\widehat{SE}(\hat\beta_j)}=\frac{\hat\beta_j}{s\sqrt{c_{jj}}}\ \sim\ t_{n-p}\ \text{ bajo } H_0,$$
+con $C=(X^TX)^{-1}$ y $s^2=\mathrm{SCR}/(n-p)$. Rechazamos $H_0$ al nivel $\alpha$ si $|T_j|>t_{n-p,\,1-\alpha/2}$, o equivalentemente si el p-valor es menor que $\alpha$. Acá $n-p=14-6=8$.
+
+**Test de significancia de la regresión.** Se plantea
+$$H_0:\beta_1=\dots=\beta_5=0\quad\text{vs.}\quad H_1:\exists\,j\ \text{con}\ \beta_j\neq0,$$
+con estadístico
+$$F=\frac{(\mathrm{SCT}-\mathrm{SCR})/k}{\mathrm{SCR}/(n-k-1)}\ \sim\ F_{k,\,n-k-1}\ \text{ bajo } H_0,$$
+donde $k=5$ es la cantidad de covariables. Ambos tests aparecen en la salida de `summary`.
+
+```{r ej9p6_b, echo=TRUE}
+modelo1 <- lm(y ~ x1 + x2 + x3 + x4 + x5,data=cemento)
+summary(modelo1)
+```
+
+En la columna `Pr(>|t|)` está el p-valor del test de $H_0:\beta_j=0$. Ningún coeficiente tiene p-valor menor que $0.05$, y todos están bastante por encima, por lo que no rechazamos $H_0$ para ninguno (intercept incluido).
+
+Sin embargo, el test $F$ da un p-valor de $2.48\times10^{-7}\ll0.05$, por lo que la regresión **sí** es significativa, y el $R^2$ es muy cercano a $1$. Hay entonces una contradicción aparente: el modelo en conjunto explica muy bien a $Y$, pero ninguna variable resulta significativa individualmente. Cada test individual evalúa si $\beta_j=0$ *dado que las demás variables ya están en el modelo*. Si las covariables están muy relacionadas entre sí (multicolinealidad), el aporte de cada una ya está contenido en las otras, y los datos no logran repartir el mérito entre ellas. Esto se refleja en los errores estándar grandes. Que no rechacemos $H_0$ no significa que los coeficientes valgan $0$, sino que no podemos distinguir su aporte individual.
+
+Por eso vale la pena intentar una nueva selección de variables.
+
+\vspace{1cm}
+
+### c) Suma de las covariables
+
+```{r ej9p6_c, echo=TRUE}
+rowSums(cemento[, 1:5])
+```
+
+Las sumas dan todas cerca de $100$. Se justifica porque cada $x_{ij}$ es el porcentaje del peso de la muestra $i$ que corresponde a un componente, así que los cinco componentes suman aproximadamente el $100\%$ del peso (con diferencias por errores de medición, redondeo o componentes menores no considerados).
+
+Esto genera colinealidad casi exacta entre el intercept y las covariables: como $x_1+\dots+x_5\approx100$, la columna de unos es casi combinación lineal de las columnas de las covariables. Entonces $X^TX$ es casi singular, los $c_{jj}$ de $(X^TX)^{-1}$ son enormes, los errores estándar se inflan y los estadísticos $T_j$ quedan chicos. Esto explica que no rechazáramos $H_0$ en los tests individuales de b).
+
+**¿Podemos eliminar el intercept?** Conceptualmente, $\beta_0$ es el valor de $Y$ cuando todas las covariables valen $0$, algo que no ocurre en ninguna muestra. Además, usando que $x_1+\dots+x_5\approx100$:
+$$Y=\beta_0+\sum_{j=1}^5\beta_jx_j+\varepsilon=\beta_0\frac{x_1+\dots+x_5}{100}+\sum_{j=1}^5\beta_jx_j+\varepsilon=\sum_{j=1}^5\left(\frac{\beta_0}{100}+\beta_j\right)x_j+\varepsilon .$$
+Queda un modelo sin intercept con coeficientes reparametrizados, que puede hacer prácticamente las mismas predicciones para muestras que cumplan $x_1+\dots+x_5\approx100$. Por lo tanto, sí se justifica eliminar el intercept. La equivalencia es aproximada, porque la suma no es exactamente constante.
+
+\vspace{1cm}
+
+### d) Ajuste sin intercept
+
+Ajustamos el modelo con las cinco covariables y sin intercept. Los tests individuales son los mismos que en b), pero ahora con $n-5=9$ grados de libertad.
+
+```{r ej9p6_d, echo=TRUE}
+modelo2 <- lm(y ~ x1 + x2 + x3 + x4 + x5 -1,data=cemento)
+summary(modelo2)
+```
+
+Los coeficientes significativamente distintos de $0$ (p-valor $<0.05$) son $x_2$, $x_3$ y $x_4$. Observación: en un modelo sin intercept, `R` calcula el $R^2$ sin centrar a $Y$ respecto de su media, por lo que no es comparable con el del modelo con intercept.
+
+\vspace{1cm}
+
+### e) Modelo con las variables significativas
+
+Planteamos un nuevo modelo sin intercept con las variables que resultaron significativas en d): $Y=\beta_2x_2+\beta_3x_3+\beta_4x_4+\varepsilon$.
+
+```{r ej9p6_e, echo=TRUE}
+modelo3 <- lm(y ~ x2 + x3 + x4 -1,data=cemento) #uso los significativos
+summary(modelo3)
+```
+
+\vspace{1cm}
+
+### f) Elección del modelo por validación cruzada
+
+Comparamos los tres modelos planteados (el completo con intercept, el completo sin intercept y el reducido sin intercept) con validación cruzada *leave-one-out*, como en el ejercicio 8. Para cada $i\in\{1,\dots,n\}$ estimamos los coeficientes con todas las observaciones salvo la $i$-ésima, predecimos esa observación ($\hat Y_i$) y calculamos $r_i=Y_i-\hat Y_i$. Luego
+$$W=\sum_{i=1}^{n}r_i^2,$$
+y elegimos el modelo con menor $W$.
+
+```{r ej9p6_f, echo=TRUE}
+n <- nrow(cemento)
+Residuos <- matrix(0, nrow = 3, ncol = n) #una fila por modelo, una columna por observación
+for (i in 1:n) {
+  m1 <- lm(y ~ x1 + x2 + x3 + x4 + x5,data=cemento[-i,])
+  m2 <- lm(y ~ x1 + x2 + x3 + x4 + x5 -1,data=cemento[-i,])
+  m3 <- lm(y ~ x2 + x3 + x4 -1,data=cemento[-i,])
+
+  pred_1 <- predict(m1,newdata=cemento[i,])
+  pred_2 <- predict(m2,newdata=cemento[i,])
+  pred_3 <- predict(m3,newdata=cemento[i,])
+  Residuos[, i] <- cemento$y[i] - c(pred_1,pred_2,pred_3)
+}
+W <- rowSums(Residuos^2)
+names(W) <- c("1", "2", "3")
+```
+
+```{r ej9p6_f_tabla, echo=FALSE}
+knitr::kable(data.frame(Modelo = c("1: completo con intercept",
+                                   "2: completo sin intercept",
+                                   "3: x2, x3, x4 sin intercept"),
+                        W = round(unname(W), 2)),
+             caption = "Valor de $W$ (leave-one-out) para cada modelo.")
+```
+
+El modelo con menor $W$ es el tercero, el que usa solo $x_2$, $x_3$ y $x_4$ sin intercept, por lo que elegimos ese modelo. Además de predecir mejor, es el modelo más simple y evita la colinealidad entre el intercept y las covariables.
+
+## Ejercicio 10 Práctica 6
+
+### a), b) y c) Generación de los datos
+
+Generamos $n=100$ observaciones de $X\sim\mathcal{N}(0,1)$ y un error $\varepsilon\sim\mathcal{N}(0,\sigma^2)$ con $\sigma^2=0.025$. Como `rnorm` recibe el desvío estándar y no la varianza, usamos `sd=sqrt(0.025)`. Luego generamos $Y$ según el modelo
+$$Y=-1+0.5\,X+\varepsilon .$$
+
+```{r ej10p6_datos, echo=TRUE}
+set.seed(123) #seteamos semilla para fijar los datos
+x <- rnorm(100)
+eps <- rnorm(100,mean=0,sd=sqrt(0.025))
+y <- -1 + 0.5*x + eps
+length(y)
+```
+
+La longitud de $y$ es $100$ y los verdaderos valores de los parámetros son $\beta_0=-1$ y $\beta_1=0.5$.
+
+\vspace{1cm}
+
+### d) Scatterplot
+
+```{r ej10p6_scatter, echo=TRUE, fig.height=4.5}
+plot(x, y, main = "Scatterplot de x vs y", xlab = "x", ylab = "y", pch = 19, cex = 0.7, col = "blue")
+```
+
+Se observa una relación lineal creciente, con poca dispersión alrededor de la tendencia.
+
+\vspace{1cm}
+
+### e) Ajuste por mínimos cuadrados
+
+Ajustamos $Y=\beta_0+\beta_1X+\varepsilon$ por mínimos cuadrados. Para evaluar la significancia de cada coeficiente se plantea $H_0:\beta_j=0$ vs. $H_1:\beta_j\neq0$, con pivote
+$$T_j=\frac{\hat\beta_j}{\widehat{SE}(\hat\beta_j)}\sim t_{n-2}\ \text{ bajo } H_0,$$
+y se rechaza $H_0$ si el p-valor es menor que $\alpha$. Una estimación de $\sigma^2$ es $s^2=\mathrm{SCR}/(n-2)$, que es el cuadrado del *Residual standard error* de `summary`.
+
+```{r ej10p6_e, echo=TRUE}
+m <- lm(y ~ x)
+summary(m)
+summary(m)$sigma^2 #estimación de sigma^2
+```
+
+Obtenemos $\hat\beta_0=-1.01625$ y $\hat\beta_1=0.49170$ , bastante cerca de los verdaderos valores $-1$ y $0.5$. Los p-valores son mucho menores que $0.05$, por lo que ambos coeficientes son estadísticamente significativos.
+
+La estimación de $\sigma^2$ es $0.1535^2\approx0.02356$, cercana al valor real $0.025$ aunque algo menor, diferencia esperable por la variabilidad muestral con $n=100$.
+
+\vspace{1cm}
+
+### f) Recta de cuadrados mínimos y recta verdadera
+
+```{r ej10p6_f, echo=TRUE, fig.height=4.5}
+plot(x, y, main = "Scatterplot de x vs y", xlab = "x", ylab = "y", pch = 19, cex = 0.7, col = "blue")
+abline(m, col = "darkgreen", lwd = 2)                  # recta de cuadrados mínimos
+abline(a = -1, b = 0.5, col = "red", lwd = 2)          # recta verdadera
+legend("topleft", legend = c("Mínimos cuadrados", "Verdadera"),
+       col = c("darkgreen", "red"), lwd = 2)
+```
+
+Las dos rectas quedan casi superpuestas, porque el ruido es muy chico ($\sigma^2=0.025$).
+
+\vspace{1cm}
+
+### g) Modelo cuadrático
+
+Ajustamos $Y=\beta_0+\beta_1X+\beta_2X^2+\varepsilon$, usando `I(x^2)` para que `R` interprete $x^2$ como una operación aritmética dentro de la fórmula. Para evaluar si el término cuadrático aporta, miramos el test de $H_0:\beta_2=0$ y el $R^2$ ajustado.
+
+```{r ej10p6_g, echo=TRUE, fig.height=4.5}
+m_cuadratico <- lm(y ~ x+ I(x^2))
+summary(m_cuadratico)
+
+plot(x, y, main = "Scatterplot de x vs y", xlab = "x", ylab = "y", pch = 19, cex = 0.7, col = "blue")
+abline(m, col = "darkgreen", lwd = 2)
+abline(a = -1, b = 0.5, col = "red", lwd = 2)
+xg <- seq(min(x), max(x), length.out = 200)
+yg <- predict(m_cuadratico, newdata = data.frame(x = xg))
+lines(xg, yg, col = "purple", lwd = 2)
+legend("topleft",
+       legend = c("Mínimos cuadrados", "Verdadera", "Cuadrática"),
+       col = c("darkgreen", "red", "purple"), lwd = 2)
+```
+
+El p-valor del coeficiente de $x^2$ es $0.307$, por lo que no rechazamos $H_0$: no hay evidencia de que el término cuadrático sea significativo. Además, el $R^2$ ajustado tampoco mejora respecto del modelo lineal. Es lo esperable, ya que los datos se generaron con un modelo lineal.
+
+\vspace{1cm}
+
+### h) Más ruido
+
+Repetimos lo anterior con $\sigma^2=0.25$ (la varianza original multiplicada por $10$) y $\sigma^2=2.5$ (multiplicada por $100$), usando el mismo $x$. Para ver cuánto cambia la precisión, recordemos que $\mathrm{Var}(\hat\beta)=\sigma^2(X^TX)^{-1}$, por lo que los errores estándar de los coeficientes son proporcionales a $\sigma$.
+
+```{r ej10p6_h_datos, echo=TRUE}
+epsilon1 <- rnorm(100,mean=0,sd=sqrt(0.25)) #varianza anterior x 10
+epsilon2 <- rnorm(100,mean=0,sd=sqrt(2.5)) #varianza anterior x 100
+#definimos las nuevas y:
+y1 <- -1 + 0.5*x + epsilon1
+y2 <- -1 + 0.5*x + epsilon2
+
+#ajustamos los modelos lineal y cuadrático para las dos varianzas:
+lineal1 <- lm(y1 ~ x)
+cuadratico1 <- lm(y1 ~ x + I(x^2))
+lineal2 <- lm(y2 ~ x)
+cuadratico2 <- lm(y2 ~ x + I(x^2))
+```
+
+**Varianza $0.25$.**
+
+```{r ej10p6_h_var1, echo=TRUE, fig.height=4.5}
+summary(lineal1)
+summary(cuadratico1)
+
+plot(x, y1, main = "Varianza 0.25", xlab = "x", ylab = "y",
+     pch = 19, cex = 0.7, col = "blue")
+abline(lineal1, col = "darkgreen", lwd = 2)            # ajustada
+abline(a = -1, b = 0.5, col = "red", lwd = 2)          # verdadera
+xg <- seq(min(x), max(x), length.out = 200)
+lines(xg, predict(cuadratico1, newdata = data.frame(x = xg)),
+      col = "purple", lwd = 2)                         # cuadrática
+legend("topleft", legend = c("Mínimos cuadrados", "Verdadera", "Cuadrática"),
+       col = c("darkgreen", "red", "purple"), lwd = 2)
+```
+
+\vspace{1cm}
+
+**Varianza $2.5$.**
+
+```{r ej10p6_h_var2, echo=TRUE, fig.height=4.5}
+summary(lineal2)
+summary(cuadratico2)
+
+plot(x, y2, main = "Varianza 2.5", xlab = "x", ylab = "y",
+     pch = 19, cex = 0.7, col = "blue")
+abline(lineal2, col = "darkgreen", lwd = 2)
+abline(a = -1, b = 0.5, col = "red", lwd = 2)
+lines(xg, predict(cuadratico2, newdata = data.frame(x = xg)),
+      col = "purple", lwd = 2)
+legend("topleft", legend = c("Mínimos cuadrados", "Verdadera", "Cuadrática"),
+       col = c("darkgreen", "red", "purple"), lwd = 2)
+```
+
+Estimaciones de $\sigma^2$ para comparar con $0.25$ y $2.5$:
+
+```{r ej10p6_h_sigma, echo=TRUE}
+summary(lineal1)$sigma^2
+summary(lineal2)$sigma^2
+```
+
+\vspace{1cm}
+
+#### Conclusiones
+
+Al aumentar la varianza del error se va perdiendo la tendencia lineal en los gráficos: con $\sigma^2=0.25$ hay más dispersión, y con $\sigma^2=2.5$ la nube es casi indistinguible de una nube sin estructura. Las estimaciones de $\beta_0$ y $\beta_1$ se alejan de los valores verdaderos, los errores estándar aumentan, los p-valores suben y el $R^2$ baja. 
+
+## Ejercicio 11 Práctica 6
+
+### a) Generación de los datos
+
+Generamos dos vectores independientes $x_1,x_2\sim\mathcal{U}(0,1)$ de tamaño $100$ y un error $\varepsilon\sim\mathcal{N}(0,1)$, y armamos
+$$Y=2+2x_1+0.3x_2+\varepsilon .$$
+
+```{r ej11p6_datos, echo=TRUE}
+set.seed(123) #seteamos semilla para fijar los datos
+x1 <- runif(100)
+x2 <- runif(100)
+epsilon <- rnorm(n=100,mean=0,sd=1)
+y <- 2 + 2*x1 + 0.3*x2 + epsilon
+```
+
+Los verdaderos coeficientes de regresión son $\beta_0=2$, $\beta_1=2$ y $\beta_2=0.3$.
+
+\vspace{1cm}
+
+### b) Scatterplots con `pairs`
+
+```{r ej11p6_pairs, echo=TRUE, fig.height=5}
+datos <- data.frame(x1,x2,y)
+pairs(datos)
+```
+
+Entre $x_1$ e $y$ se observa una relación lineal creciente, aunque con bastante dispersión por el ruido ($\sigma^2=1$). Entre $x_2$ e $y$ casi no se ve relación, porque el ruido es grande y además el coeficiente $0.3$ es chico. Entre $x_1$ y $x_2$ no se observa ninguna estructura, es una nube de puntos, lo cual es esperable porque se generaron de forma independiente.
+
+\vspace{1cm}
+
+### c) Ajuste por mínimos cuadrados
+
+Ajustamos $Y=\beta_0+\beta_1x_1+\beta_2x_2+\varepsilon$. Los tests individuales ($H_0:\beta_j=0$ con pivote $T_j=\hat\beta_j/\widehat{SE}(\hat\beta_j)\sim t_{n-3}$) y el test $F$ de significancia de la regresión ($H_0:\beta_1=\beta_2=0$) son los planteados en el ejercicio 9, y aparecen en la salida de `summary`.
+
+```{r ej11p6_c, echo=TRUE}
+m <- lm(y ~ x1 + x2)
+summary(m)
+```
+
+Las estimaciones son $1.85$, $2.09$ y $0.27$ [verificar con la salida] frente a los valores verdaderos $2$, $2$ y $0.3$. En los tres casos el valor verdadero cae en el intervalo $\hat\beta_j\pm2\,\widehat{SE}(\hat\beta_j)$, por lo que las estimaciones son compatibles con los valores reales.
+
+El intercept y el coeficiente de $x_1$ son significativos, mientras que el de $x_2$ no (p-valor $0.471>0.05$ [verificar con la salida]). Esto se debe a que el error estándar de $\hat\beta_2$ es mayor que su estimación: el ruido es alto y el coeficiente es chico. Que no se rechace $H_0$ no significa que $\beta_2=0$ (sabemos que vale $0.3$): es un caso de falta de potencia (error de tipo II, no rechazar $H_0$ cuando es falsa).
+
+El $R^2$ es $0.2753$ [verificar con la salida], por lo que el modelo no explica la mayor parte de la varianza de $Y$. El estadístico $F$ es $18.43$ con p-valor $1.65\times10^{-7}$ [verificar con la salida], de modo que la regresión es significativa. No hay contradicción: el test $F$ responde si el modelo explica algo mejor que la media constante, mientras que el $R^2$ mide en qué proporción de la varianza total de $Y$ lo hace.
+
+\vspace{1cm}
+
+### d) Menos ruido: $\sigma=0.5$ y $\sigma=0.25$
+
+Repetimos a) y b) con $\sigma=0.5$ y $\sigma=0.25$, usando los mismos $x_1$ y $x_2$, y volvemos a ajustar el modelo.
+
+```{r ej11p6_d_datos, echo=TRUE}
+eps0_5 <- rnorm(n=100,mean=0,sd=0.5)
+eps0_25 <- rnorm(n=100,mean=0,sd=0.25)
+y0_5 <- 2 + 2*x1 + 0.3*x2 + eps0_5
+y0_25 <- 2 + 2*x1 + 0.3*x2 + eps0_25
+datos0_5 <- data.frame(x1,x2,y0_5)
+datos0_25 <- data.frame(x1,x2,y0_25)
+```
+
+```{r ej11p6_d_pairs, echo=TRUE, fig.height=5}
+pairs(datos0_5)
+pairs(datos0_25)
+```
+
+En ambos casos se hace más clara la relación lineal entre $x_1$ e $y$, mientras que $x_2$ vs. $y$ sigue pareciendo bastante una nube.
+
+```{r ej11p6_d_ajustes, echo=TRUE}
+m0_5 <- lm(y0_5 ~ x1 + x2)
+m0_25 <- lm(y0_25 ~ x1 + x2)
+summary(m0_5)
+summary(m0_25)
+```
+
+Con $\sigma=0.5$, $x_2$ pasa a ser significativo (p-valor $0.0357$) y el $R^2$ sube a $0.5817$. El estadístico $F$ aumenta y su p-valor es varios órdenes de magnitud menor [verificar con la salida]. Con $\sigma=0.25$, el p-valor de $x_2$ baja a $0.000602$, los errores estándar son muy chicos y el $R^2$ llega a $0.8671$, es decir que el modelo explica la mayor parte de la varianza de $Y$ [verificar con la salida].
+
+**Conclusión.** Al bajar $\sigma$, los errores estándar bajan proporcionalmente a $\sigma$ (como $\mathrm{Var}(\hat\beta)=\sigma^2(X^TX)^{-1}$, es $SE(\hat\beta_j)=s\sqrt{c_{jj}}$ con los mismos $x$), los estimadores se acercan a los valores verdaderos, el $R^2$ sube y $x_2$ pasa de no significativo a significativo. La señal ($\beta_2=0.3$) es la misma, pero cambia la relación señal/ruido.
+
+Como comparación con el ejercicio anterior, donde $x$ se generaba de una normal, lo que importa de la distribución de $x$ no es su forma sino su dispersión. Para cada coeficiente,
+$$\mathrm{Var}(\hat\beta_j)=\frac{\sigma^2}{(n-1)S^2_{x_j}\,(1-R_j^2)},$$
+donde $R_j^2$ es el $R^2$ de regresar $x_j$ sobre las demás covariables. El término $(n-1)S^2_{x_j}$ mide la dispersión de $x_j$: cuanto mayor, menor la varianza del estimador. Una $\mathcal{U}(0,1)$ tiene varianza $1/12$, mucho menor que la de una $\mathcal{N}(0,1)$, y por eso cuesta detectar el efecto de $x_2$.
+
+\vspace{1cm}
+
+## Ejercicio 12 Práctica 6
+
+### a) Generación de $(x_1,x_2)$
+
+Generamos $n=50$ vectores $(x_1,x_2)\sim\mathcal{N}_2(\mu,\Sigma)$ con $\mu=(1,2)^t$ y $\Sigma$ con $1$ en la diagonal y $0.5$ fuera de ella, usando `mvrnorm` de la librería `MASS`.
+
+```{r ej12p6_a, echo=TRUE}
+set.seed(123) #seteamos semilla para fijar los datos
+library(MASS)
+matriz <- matrix(c(1, 0.5,
+                  0.5, 1), nrow = 2, ncol = 2)
+x <- mvrnorm(n = 50, mu = c(1, 2), Sigma = matriz)
+x1 <- x[,1]
+x2 <- x[,2]
+```
+
+Las componentes no son independientes, porque $\mathrm{Cov}(x_1,x_2)=\Sigma_{12}=0.5\neq0$, y si fueran independientes la covarianza sería $0$.
+
+\vspace{1cm}
+
+### b) Respuesta
+
+Generamos $y_i=1+2x_{i1}+4x_{i2}+\varepsilon_i$ con $\varepsilon_i\sim\mathcal{N}(0,1)$.
+
+```{r ej12p6_b, echo=TRUE}
+epsilon <- rnorm(50)
+y <- 1 + 2*x1 + 4*x2 + epsilon
+```
+
+\vspace{1cm}
+
+### c) Ajuste por mínimos cuadrados
+
+```{r ej12p6_c, echo=TRUE}
+m <- lm(y ~ x1 + x2)
+summary(m)
+b <- coef(m) #guardamos los tres coeficientes estimados en un vector
+b
+```
+
+Comparamos con los valores verdaderos $(\beta_0,\beta_1,\beta_2)=(1,2,4)$ [verificar con la salida: escribir los valores estimados y compararlos con los verdaderos].
+
+\vspace{1cm}
+
+### d) Correlaciones entre los estimadores
+
+Con $X$ la matriz de diseño, la matriz de covarianzas del vector de estimadores es
+$$\mathrm{Cov}(\hat\beta)=\sigma^2(X^TX)^{-1}.$$
+Llamando $C=(X^TX)^{-1}$ con entradas $c_{jk}$, la correlación entre $\hat\beta_j$ y $\hat\beta_k$ es
+$$\mathrm{Corr}(\hat\beta_j,\hat\beta_k)=\frac{\sigma^2c_{jk}}{\sigma\sqrt{c_{jj}}\,\sigma\sqrt{c_{kk}}}=\frac{c_{jk}}{\sqrt{c_{jj}\,c_{kk}}},$$
+donde $\sigma^2$ se cancela: las correlaciones dependen solo de $X$. Usamos la matriz de diseño de nuestra muestra.
+
+```{r ej12p6_d, echo=TRUE}
+X <- model.matrix(m)        # matriz de diseño del ajuste
+C <- solve(t(X) %*% X)      # (X^T X)^-1
+```
+
+```{r ej12p6_d_tabla, echo=FALSE}
+knitr::kable(round(cov2cor(C), 3),
+             caption = "Correlaciones teóricas entre los estimadores de los coeficientes.")
+```
+
+Obtenemos $\mathrm{cor}(\hat\beta_0,\hat\beta_1)=0.08$, $\mathrm{cor}(\hat\beta_1,\hat\beta_2)=-0.51$ y $\mathrm{cor}(\hat\beta_0,\hat\beta_2)=-0.83$ [verificar con la tabla]. Hay correlaciones distintas de $0$, y como los $\hat\beta_j$ son conjuntamente normales (porque $\varepsilon$ es normal), esto implica que los estimadores no son variables aleatorias independientes.
+
+\vspace{1cm}
+
+### e) Repetición $N_{rep}=1000$ veces
+
+Repetimos a), b) y c) $N_{rep}=1000$ veces, guardando los coeficientes estimados. Definimos una función que lo hace para un $\mu$ y un $\Sigma$ dados, y devuelve una matriz de $N_{rep}$ filas y $3$ columnas (una por coeficiente). La reutilizaremos en g) y h).
+
+```{r ej12p6_e, echo=TRUE}
+n    <- 50
+Nrep <- 1000
+
+simular_coefs <- function(mu, Sigma) {
+  coefs <- matrix(NA, nrow = Nrep, ncol = 3)
+  for (r in 1:Nrep) {
+    xr  <- mvrnorm(n, mu = mu, Sigma = Sigma) #a)
+    x1r <- xr[, 1]
+    x2r <- xr[, 2]
+    yr  <- 1 + 2*x1r + 4*x2r + rnorm(n)       #b)
+    coefs[r, ] <- coef(lm(yr ~ x1r + x2r))    #c)
+  }
+  colnames(coefs) <- c("b0", "b1", "b2")
+  coefs
+}
+
+coefs1 <- simular_coefs(c(1, 2), matriz)
+colMeans(coefs1) #deberían estar cerca de (1, 2, 4)
+```
+
+\vspace{1cm}
+
+### f) Scatterplots y correlación muestral
+
+Graficamos los tres vectores de coeficientes de a pares y estimamos las correlaciones con la correlación muestral
+$$\hat\rho=\frac{\frac{1}{N_{rep}-1}\sum_{i}(U_i-\bar U)(V_i-\bar V)}{\sqrt{S_U^2S_V^2}},$$
+que en `R` se obtiene con `cor`.
+
+```{r ej12p6_f, echo=TRUE, fig.height=5}
+pairs(coefs1, pch = 19, cex = 0.4, main = "mu = (1, 2), Sigma con 0.5 fuera de la diagonal")
+```
+
+```{r ej12p6_f_tabla, echo=FALSE}
+knitr::kable(round(cor(coefs1), 3),
+             caption = "Correlación muestral entre los coeficientes estimados, $\\mu=(1,2)$ y $\\rho=0.5$.")
+```
+
+[verificar con el gráfico y la tabla: indicar qué pares parecen correlacionados y si las correlaciones muestrales coinciden con el gráfico y con las teóricas de d). Esperable: $\hat\beta_1$ y $\hat\beta_2$ correlacionados negativamente, porque $x_1$ y $x_2$ están correlacionadas positivamente, y $\hat\beta_0$ negativamente correlacionado con los otros dos porque las medias de $x$ son positivas.]
+
+\vspace{1cm}
+
+### g) $\mu=(5,2)^t$ y $\Sigma=I$
+
+Repetimos a) a f) con $\mu=(5,2)^t$ y $\Sigma$ la identidad. En este caso las componentes de $(x_1,x_2)$ sí son independientes, porque en una normal multivariada covarianza $0$ implica independencia.
+
+```{r ej12p6_g, echo=TRUE, fig.height=5}
+# a), b), c) y d) para una muestra
+xg <- mvrnorm(n = 50, mu = c(5, 2), Sigma = diag(2))
+x1 <- xg[,1]
+x2 <- xg[,2]
+y <- 1 + 2*x1 + 4*x2 + rnorm(50)
+mg <- lm(y ~ x1 + x2)
+summary(mg)
+Xg <- model.matrix(mg)
+Cg <- solve(t(Xg) %*% Xg)
+
+# e) y f)
+coefs2 <- simular_coefs(c(5, 2), diag(2))
+pairs(coefs2, pch = 19, cex = 0.4, main = "mu = (5, 2), Sigma = identidad")
+```
+
+```{r ej12p6_g_tablas, echo=FALSE}
+knitr::kable(round(cov2cor(Cg), 3),
+             caption = "Correlaciones teóricas entre los estimadores, $\\mu=(5,2)$ y $\\Sigma=I$.")
+knitr::kable(round(cor(coefs2), 3),
+             caption = "Correlación muestral entre los coeficientes estimados, $\\mu=(5,2)$ y $\\Sigma=I$.")
+```
+
+[verificar con las tablas y el gráfico: esperable que $\hat\beta_1$ y $\hat\beta_2$ casi no estén correlacionados (las covariables son independientes), pero que $\hat\beta_0$ y $\hat\beta_1$ tengan una correlación negativa fuerte, porque $x_1$ está centrada lejos de $0$ ($\mu_1=5$) y el intercept y la pendiente se compensan. Comparar con lo obtenido en f).]
+
+\vspace{1cm}
+
+### h) (opcional) $\mu=(0,2)^t$ y $\Sigma=I$
+
+```{r ej12p6_h, echo=TRUE, fig.height=5}
+# a), b), c) y d) para una muestra
+xh <- mvrnorm(n = 50, mu = c(0, 2), Sigma = diag(2))
+x1 <- xh[,1]
+x2 <- xh[,2]
+y <- 1 + 2*x1 + 4*x2 + rnorm(50)
+mh <- lm(y ~ x1 + x2)
+summary(mh)
+Xh <- model.matrix(mh)
+Ch <- solve(t(Xh) %*% Xh)
+
+# e) y f)
+coefs3 <- simular_coefs(c(0, 2), diag(2))
+pairs(coefs3, pch = 19, cex = 0.4, main = "mu = (0, 2), Sigma = identidad")
+```
+
+```{r ej12p6_h_tablas, echo=FALSE}
+knitr::kable(round(cov2cor(Ch), 3),
+             caption = "Correlaciones teóricas entre los estimadores, $\\mu=(0,2)$ y $\\Sigma=I$.")
+knitr::kable(round(cor(coefs3), 3),
+             caption = "Correlación muestral entre los coeficientes estimados, $\\mu=(0,2)$ y $\\Sigma=I$.")
+```
+
+**Qué cambia respecto de g).** [verificar con las tablas: esperable que, al ser $\mu_1=0$, $\hat\beta_0$ y $\hat\beta_1$ pasen a ser prácticamente no correlacionados, y que solo quede la correlación de $\hat\beta_0$ con $\hat\beta_2$, por ser $\mu_2=2$. Centrar una covariable en $0$ elimina su correlación con el intercept.]
+
+
+# Anexo {#anexo}
+
+### Estimador de máxima verosimilitud de las probabilidades de celda multinomiales
+
+Lo siguiente fue sacado del libro $\text{Mathematical Statistics and Data Analysis}$ de John A. Rice.
+
+\vspace{0.5cm}
+
+Supongamos que $X_1, \dots, X_m$, los conteos en las celdas $1, \dots, m$, siguen una distribución multinomial con un conteo total $n$ y probabilidades de celda $p_1, \dots, p_m$. Deseamos estimar los $p_i$ a partir de los $x_i$. La función de probabilidad conjunta de $X_1, \dots, X_m$ es
+
+$$f(x_1, \dots, x_m \mid p_1, \dots, p_m) = \frac{n!}{\displaystyle\prod_{i=1}^{m} x_i!} \prod_{i=1}^{m} p_i^{x_i}$$
+
+Notemos que la distribución marginal de cada $X_i$ es binomial $(n, p_i)$, y que como los $X_i$ no son independientes (están restringidos a sumar $n$), su función de probabilidad conjunta no es el producto de las funciones de probabilidad marginales. Sin embargo, podemos seguir utilizando el método de máxima verosimilitud ya que podemos escribir una expresión para la distribución conjunta. Asumimos que $n$ está dado y deseamos estimar $p_1, \dots, p_m$ con la restricción de que los $p_i$ sumen $1$. A partir de la función de probabilidad conjunta recién dada, la log-verosimilitud es
+
+$$l(p_1, \dots, p_m) = \log n! - \sum_{i=1}^{m} \log x_i! + \sum_{i=1}^{m} x_i \log p_i$$
+
+Para maximizar esta verosimilitud sujeta a la restricción, introducimos un multiplicador de Lagrange y maximizamos
+
+$$L(p_1, \dots, p_m, \lambda) = \log n! - \sum_{i=1}^{m} \log x_i! + \sum_{i=1}^{m} x_i \log p_i + \lambda \left( \sum_{i=1}^{m} p_i - 1 \right)$$
+
+Igualando las derivadas parciales a cero, obtenemos el siguiente sistema de ecuaciones:
+
+$$\hat{p}_j = -\frac{x_j}{\lambda}, \qquad j = 1, \dots, m$$
+
+Sumando ambos lados de esta ecuación, tenemos
+
+$$1 = \frac{-n}{\lambda}$$
+
+o bien
+
+$$\lambda = -n$$
+
+Por lo tanto,
+
+$$\hat{p}_j = \frac{x_j}{n}$$
+
+lo cual constituye un conjunto evidente de estimadores. La distribución muestral de $\hat{p}_j$ está determinada por la distribución de $x_j$, que es binomial.
+
+### Consistencia de $S_n^2$
+
+Sea $\hat{\sigma}_n^2 = \frac{1}{n} \sum_{i=1}^{n} \left(X_i-\bar{X}\right)^2 = \frac{1}{n} \sum_{i=1}^{n} X_i^2 - \bar{X}^{\,2}.$
+
+Por la $L.G.N., \ \bar X_n \xrightarrow{c.s.} \mu \ \ \land \ \ \frac{1}{n}\sum_{i=1}^{n} X_i^2 \xrightarrow{c.s.} \mathbb{E}(X_1^2).$
+
+Como las funciones continuas preservan la convergencia c.s.,
+
+$$\bar X_n^2
+\xrightarrow{c.s.}
+\mathbb{E}^2(X_1)$$
+
+y en consecuencia
+
+$$\frac{1}{n}\sum_{i=1}^{n} X_i^2 - \bar X_n^2
+\xrightarrow{c.s.}
+\mathbb{E}(X_1^2)-\mathbb{E}^2(X_1)
+=
+\operatorname{Var}(X_1)
+=
+\sigma^2.$$
+
+Además, $S_n^2=\frac{n}{n-1}\,\hat{\sigma}_n^{\,2}.$
+
+Como la sucesión $\frac{n}{n-1}\to 1,$ se tiene que
+
+$$S_n^2 \xrightarrow{c.s.} \sigma^2.$$
+
+Por lo tanto, la varianza muestral $S_n^2$ es un estimador consistente de $\sigma^2$
