@@ -61,3 +61,17 @@ El documento desarrolla demostraciones analíticas, simulaciones de Monte Carlo 
 └── assets/                 # Imágenes embebidas en el documento
     ├── paper_lancet.png
     └── tabla_dias.png
+
+---
+
+## Ejecución y reproducción
+
+En el repositorio los archivos están organizados en subcarpetas por un tema de claridad y orden, pero **para compilar el código se requiere que los datos, los assets y el código de R Markdown (`codigo_resolucion.Rmd`) estén todos en una misma carpeta**.
+
+### 1. Requisitos previos
+* **R** ($\ge 4.2$) y **RStudio** (opcional).
+* **Distribución de LaTeX** (como TinyTeX, TeX Live o MiKTeX) con soporte para `xcolor`, `fvextra` y `hyperref` para generar el PDF.
+* **Paquetes de R** necesarios:
+
+```r
+install.packages(c("MASS", "ggplot2", "knitr", "Lock5Data", "rmarkdown"))
