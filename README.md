@@ -61,6 +61,7 @@ El documento desarrolla demostraciones analíticas, simulaciones de Monte Carlo 
 └── assets/                 # Imágenes embebidas en el documento
     ├── paper_lancet.png
     └── tabla_dias.png
+```
 
 ---
 
